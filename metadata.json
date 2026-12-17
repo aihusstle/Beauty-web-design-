@@ -1,0 +1,6 @@
+{
+  "name": "Velora Aesthetic Clinic",
+  "description": "Mobile-first aesthetic clinic interface featuring layered blush waves, refined editorial typography, and interactive treatment booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
