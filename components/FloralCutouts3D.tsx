@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 import Image, { type StaticImageData } from 'next/image';
 import lilyMain from '@/src/assets/images/florals/lily_main.png';
 import petalTopLeft from '@/src/assets/images/florals/petal_top_left.png';
@@ -12,23 +12,25 @@ import petalBottomLeft from '@/src/assets/images/florals/petal_bottom_left.png';
 import petalBottomCenter from '@/src/assets/images/florals/petal_bottom_center.png';
 import petalBottomRight from '@/src/assets/images/florals/petal_bottom_right.png';
 
-/**
- * Real transparent PNG cutout of a 3D studio-photographed pink Stargazer Lily.
- */
-export function CutoutLily3D({ className = '' }: { className?: string }) {
+export const CutoutLily3D = memo(function CutoutLily3D({
+  className = '',
+}: {
+  className?: string;
+}) {
   return (
     <div aria-hidden="true" className={`pointer-events-none select-none ${className}`}>
       <Image
         src={lilyMain}
         alt="Pink stargazer lily flower"
-        quality={95}
-        sizes="240px"
+        quality={75}
+        sizes="96px"
+        decoding="async"
         referrerPolicy="no-referrer"
-        className="w-full h-full object-contain drop-shadow-[0_8px_14px_rgba(155,35,85,0.32)]"
+        className="w-full h-full object-contain"
       />
     </div>
   );
-}
+});
 
 export type PetalVariant =
   | 'top-left'
@@ -51,10 +53,7 @@ const PETAL_ASSETS: Record<PetalVariant, StaticImageData> = {
   'bottom-right': petalBottomRight,
 };
 
-/**
- * Real transparent PNG cutout of studio-photographed 3D pink rose petals.
- */
-export function CutoutPetal3D({
+export const CutoutPetal3D = memo(function CutoutPetal3D({
   variant = 'top-left',
   className = '',
 }: {
@@ -68,11 +67,12 @@ export function CutoutPetal3D({
       <Image
         src={src}
         alt="Pink rose petal"
-        quality={95}
-        sizes="180px"
+        quality={75}
+        sizes="64px"
+        decoding="async"
         referrerPolicy="no-referrer"
-        className="w-full h-full object-contain drop-shadow-[0_6px_10px_rgba(155,35,85,0.28)]"
+        className="w-full h-full object-contain"
       />
     </div>
   );
-}
+});

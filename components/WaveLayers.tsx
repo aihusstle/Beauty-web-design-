@@ -1,13 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 
-/**
- * Template-matched Hero background:
- * Soft pale blush organic arch on the right half blending seamlessly into
- * a sweeping horizontal S-wave behind the floating Stats Card.
- */
-export function HeroFluidWaves() {
+export const HeroFluidWaves = memo(function HeroFluidWaves() {
   return (
     <div
       aria-hidden="true"
@@ -27,32 +22,25 @@ export function HeroFluidWaves() {
             <stop offset="100%" stopColor="#F3D2DF" />
           </linearGradient>
           <linearGradient id="heroWaveGrad" x1="0" y1="225" x2="412" y2="355" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FBEBF2" />
-            <stop offset="50%" stopColor="#FDF5F8" />
-            <stop offset="100%" stopColor="#F9DFEA" />
+            <stop offset="0%" stopColor="#FDF6F9" />
+            <stop offset="50%" stopColor="#FFFFFF" />
+            <stop offset="100%" stopColor="#FCF7FA" />
           </linearGradient>
         </defs>
 
-        {/* Soft organic arch behind the borderless right-side Hero portrait */}
         <path
           d="M270 16C342 6 398 34 412 82V265C360 274 282 266 232 246C192 230 186 190 202 150C216 114 228 96 234 62C240 32 248 20 270 16Z"
           fill="url(#heroArchGrad)"
         />
-
-        {/* Upper translucent ribbon wave */}
         <path
           d="M0 240C78 214 156 254 236 256C312 258 368 228 412 224V355H0V240Z"
           fill="#F8D5E4"
           fillOpacity="0.55"
         />
-
-        {/* Main sweeping Hero-to-Services S-wave behind the Stats Card */}
         <path
           d="M0 252C82 228 158 266 240 266C314 266 370 238 412 234V355H0V252Z"
           fill="url(#heroWaveGrad)"
         />
-
-        {/* Subtle crisp white wave crest */}
         <path
           d="M0 252C82 228 158 266 240 266C314 266 370 238 412 234"
           stroke="#FFFFFF"
@@ -62,12 +50,9 @@ export function HeroFluidWaves() {
       </svg>
     </div>
   );
-}
+});
 
-/**
- * Lightweight flowing waves across the "Our Services" canvas.
- */
-export function ServicesFluidWaves() {
+export const ServicesFluidWaves = memo(function ServicesFluidWaves() {
   return (
     <div
       aria-hidden="true"
@@ -82,24 +67,20 @@ export function ServicesFluidWaves() {
       >
         <path
           d="M0 72C98 40 196 108 296 92C346 82 384 58 412 50V268C334 298 244 252 154 272C88 288 38 316 0 302V72Z"
-          fill="#FCE7F0"
-          fillOpacity="0.5"
+          fill="#FDF4F8"
+          fillOpacity="0.65"
         />
         <path
           d="M0 218C96 254 196 194 292 214C346 226 384 252 412 242V460H0V218Z"
-          fill="#F8D2E2"
-          fillOpacity="0.4"
+          fill="#FCEFF5"
+          fillOpacity="0.45"
         />
       </svg>
     </div>
   );
-}
+});
 
-/**
- * Clean white dome overlapping the clinic card with subtle pink corner waves
- * positioned cleanly at the bottom-left and bottom-right edges (matching the template).
- */
-export function AboutSectionDomeAndWaves() {
+export const AboutSectionDomeAndWaves = memo(function AboutSectionDomeAndWaves() {
   return (
     <div
       aria-hidden="true"
@@ -130,10 +111,7 @@ export function AboutSectionDomeAndWaves() {
           </linearGradient>
         </defs>
 
-        {/* Smooth pure white dome rising cleanly over the clinic reception card */}
         <path d="M0 44C112 -2 300 -2 412 44V248H0V44Z" fill="url(#aboutCleanDome)" />
-
-        {/* Soft bottom-left side wave */}
         <path
           d="M0 164C42 186 92 214 166 238C188 245 204 247 216 248H0V164Z"
           fill="url(#leftCornerWave)"
@@ -143,8 +121,6 @@ export function AboutSectionDomeAndWaves() {
           fill="#F4B7D0"
           fillOpacity="0.55"
         />
-
-        {/* Soft bottom-right side wave */}
         <path
           d="M412 164C370 186 320 214 246 238C224 245 208 247 196 248H412V164Z"
           fill="url(#rightCornerWave)"
@@ -157,12 +133,9 @@ export function AboutSectionDomeAndWaves() {
       </svg>
     </div>
   );
-}
+});
 
-/**
- * Clean minimal transition between Screen 1 and Screen 2.
- */
-export function ScreenConnectorWave() {
+export const ScreenConnectorWave = memo(function ScreenConnectorWave() {
   return (
     <div className="relative w-full bg-[#FDF4F8] overflow-hidden select-none">
       <svg
@@ -175,9 +148,9 @@ export function ScreenConnectorWave() {
       </svg>
     </div>
   );
-}
+});
 
-export function TestimonialsWaveBackdrop() {
+export const TestimonialsWaveBackdrop = memo(function TestimonialsWaveBackdrop() {
   return (
     <div
       aria-hidden="true"
@@ -203,18 +176,18 @@ export function TestimonialsWaveBackdrop() {
       </svg>
     </div>
   );
-}
+});
 
-export function TransformBannerWave() {
+export const TransformBannerWave = memo(function TransformBannerWave() {
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden select-none bg-gradient-to-r from-[#FBEAF1] via-[#F8DCE7] to-[#F4C7D9]"
     />
   );
-}
+});
 
-export function FooterSilkWaves() {
+export const FooterSilkWaves = memo(function FooterSilkWaves() {
   return (
     <div
       aria-hidden="true"
@@ -245,7 +218,6 @@ export function FooterSilkWaves() {
           </linearGradient>
         </defs>
 
-        {/* Soft organic upper wave transitioning gently from white section above */}
         <path
           d="M0 18C104 2 206 24 312 14C356 10 388 4 412 8V248H0V18Z"
           fill="url(#footerTopCanvas)"
@@ -256,14 +228,10 @@ export function FooterSilkWaves() {
           strokeWidth="1.5"
           strokeOpacity="0.85"
         />
-
-        {/* Continuous bottom silk wave layer 1 (lifting subtly at left & right edges like the template) */}
         <path
           d="M0 170C68 192 138 214 206 212C276 210 344 188 412 168V248H0V170Z"
           fill="url(#footerBackRibbon)"
         />
-
-        {/* Continuous foreground satin wave layer 2 with luminous white crest */}
         <path
           d="M0 198C82 224 152 206 226 216C302 226 358 216 412 194V248H0V198Z"
           fill="url(#footerFrontRibbon)"
@@ -277,4 +245,4 @@ export function FooterSilkWaves() {
       </svg>
     </div>
   );
-}
+});

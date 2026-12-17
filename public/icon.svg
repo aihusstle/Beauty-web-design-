@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDFD" />
+      <stop offset="48%" stop-color="#FCEEF4" />
+      <stop offset="100%" stop-color="#F7D5E4" />
+    </linearGradient>
+    <linearGradient id="petalGrad" x1="256" y1="120" x2="256" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E86295" />
+      <stop offset="100%" stop-color="#C63872" />
+    </linearGradient>
+    <linearGradient id="glassHighlight" x1="256" y1="16" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <rect x="10" y="10" width="492" height="492" rx="108" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="6" />
+  <ellipse cx="256" cy="134" rx="200" ry="118" fill="url(#glassHighlight)" />
+  <g transform="translate(256 264)">
+    <path d="M0 -132C34 -88 46 -32 0 18C-46 -32 -34 -88 0 -132Z" fill="url(#petalGrad)" />
+    <path d="M0 18C-18 -46 -78 -90 -128 -76C-118 -14 -72 28 0 36Z" fill="url(#petalGrad)" fill-opacity="0.88" />
+    <path d="M0 18C18 -46 78 -90 128 -76C118 -14 72 28 0 36Z" fill="url(#petalGrad)" fill-opacity="0.88" />
+    <path d="M0 36C-44 12 -106 8 -142 36C-110 82 -52 96 0 72Z" fill="url(#petalGrad)" fill-opacity="0.72" />
+    <path d="M0 36C44 12 106 8 142 36C110 82 52 96 0 72Z" fill="url(#petalGrad)" fill-opacity="0.72" />
+    <circle cx="0" cy="46" r="16" fill="#FFFFFF" fill-opacity="0.92" />
+  </g>
+</svg>
