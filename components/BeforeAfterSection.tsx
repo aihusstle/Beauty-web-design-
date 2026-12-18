@@ -294,7 +294,7 @@ export const BeforeAfterSection = memo(function BeforeAfterSection({
   return (
     <section
       id="results"
-      className="relative py-6 px-4 bg-[#FDF8FA] overflow-hidden"
+      className="relative py-6 px-4 bg-[#FDF8FA] overflow-hidden scroll-mt-16"
     >
       <div className="relative z-10 text-center">
         <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7A3D56] mb-1">

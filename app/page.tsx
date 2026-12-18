@@ -1,5 +1,5 @@
-import VeloraMobileScreen from '@/components/VeloraMobileScreen';
+import ClinicMobileScreen from '@/components/ClinicMobileScreen';
 
 export default function HomePage() {
-  return <VeloraMobileScreen />;
+  return <ClinicMobileScreen />;
 }

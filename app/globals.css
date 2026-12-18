@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-serif: var(--font-playfair), Georgia, serif;
-  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-amiri), Georgia, serif;
+  --font-sans: var(--font-cairo), system-ui, -apple-system, sans-serif;
 }
 
 @layer base {

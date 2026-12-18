@@ -16,6 +16,9 @@ import {
   X,
 } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
+import { CLINIC_CONFIG } from '@/lib/clinic-config';
+import { trackClinicEvent } from '@/lib/tracking';
+import { useModalBehavior } from '@/lib/use-modal-behavior';
 import {
   buildWhatsAppUrl,
   CLINIC_PHONE_DISPLAY,
@@ -44,10 +47,7 @@ interface BookingModalProps {
   onClose: () => void;
 }
 
-const TIME_SLOTS = {
-  ar: ['02:30 م', '04:30 م', '07:00 م', '09:00 م'],
-  en: ['02:30 PM', '04:30 PM', '07:00 PM', '09:00 PM'],
-};
+const TIME_SLOTS = CLINIC_CONFIG.booking.timeSlots;
 
 interface DateOption {
   iso: string;
@@ -88,27 +88,42 @@ const EN_MONTHS = [
   'Dec',
 ];
 
+function getClinicTodayUtcAnchor(): Date {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: CLINIC_CONFIG.timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const y = Number(parts.find((p) => p.type === 'year')?.value ?? '2026');
+  const m = Number(parts.find((p) => p.type === 'month')?.value ?? '1');
+  const d = Number(parts.find((p) => p.type === 'day')?.value ?? '1');
+  return new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+}
+
 function buildUpcomingClinicDates(): DateOption[] {
   const result: DateOption[] = [];
-  const base = new Date();
+  const base = getClinicTodayUtcAnchor();
+  const closed = CLINIC_CONFIG.booking.closedWeekdays as readonly number[];
+  const targetCount = CLINIC_CONFIG.booking.daysAheadCount;
   let offset = 0;
 
-  while (result.length < 10 && offset < 25) {
+  while (result.length < targetCount && offset < 30) {
     const d = new Date(base);
-    d.setDate(base.getDate() + offset);
+    d.setUTCDate(base.getUTCDate() + offset);
     offset += 1;
-    const dow = d.getDay();
-    if (dow === 5) continue; // Clinic closed on Fridays
+    const dow = d.getUTCDay();
+    if (closed.includes(dow)) continue;
 
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
+    const y = d.getUTCFullYear();
+    const m = d.getUTCMonth();
+    const day = d.getUTCDate();
     result.push({
-      iso: `${y}-${m}-${day}`,
+      iso: `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
       dayAr: AR_DAYS[dow],
       dayEn: EN_DAYS[dow],
-      dateAr: `${d.getDate()} ${AR_MONTHS[d.getMonth()]}`,
-      dateEn: `${EN_MONTHS[d.getMonth()]} ${d.getDate()}`,
+      dateAr: `${day} ${AR_MONTHS[m]}`,
+      dateEn: `${EN_MONTHS[m]} ${day}`,
     });
   }
   return result;
@@ -155,6 +170,9 @@ export const BookingModal = memo(function BookingModal({
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+
+  useModalBehavior(true, onClose);
 
   const selectedService =
     SERVICES.find((s) => s.id === bookingServiceId) || SERVICES[0];
@@ -240,10 +258,13 @@ export const BookingModal = memo(function BookingModal({
   const handleCopyDetails = async () => {
     try {
       await navigator.clipboard.writeText(bookingMessage);
+      setCopyFailed(false);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
+      setCopyFailed(true);
+      setTimeout(() => setCopyFailed(false), 2500);
     }
   };
 
@@ -253,6 +274,9 @@ export const BookingModal = memo(function BookingModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={isRtl ? 'حجز موعد في العيادة' : 'Book clinic appointment'}
         dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-[430px] bg-white rounded-t-[28px] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lg border-t border-[#F5DCE6] max-h-[92dvh] overflow-y-auto animate-sheet-up ${
@@ -329,6 +353,10 @@ export const BookingModal = memo(function BookingModal({
                     <Check className="w-3.5 h-3.5 text-[#1B9E4B]" />
                     <span>{isRtl ? 'تم النسخ' : 'Copied'}</span>
                   </>
+                ) : copyFailed ? (
+                  <span className="text-[#C63872]">
+                    {isRtl ? 'تعذّر النسخ، انسخ يدوياً' : 'Copy failed'}
+                  </span>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5 text-[#C63872]" />
@@ -338,6 +366,7 @@ export const BookingModal = memo(function BookingModal({
               </button>
               <a
                 href={CLINIC_PHONE_TEL}
+                onClick={() => trackClinicEvent('call_click', { location: 'booking_confirmed' })}
                 className="min-h-[40px] rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[12px] font-semibold flex items-center justify-center gap-1.5"
               >
                 <Phone className="w-3.5 h-3.5" />
@@ -386,13 +415,19 @@ export const BookingModal = memo(function BookingModal({
               </button>
 
               {openDropdown === 'service' && (
-                <div className="mt-1.5 rounded-2xl bg-white border border-[#C63872]/60 shadow-[0_8px_22px_-8px_rgba(45,27,34,0.18)] p-1.5 space-y-1 animate-pop-in">
+                <div
+                  role="listbox"
+                  aria-label={isRtl ? 'قائمة الإجراءات' : 'Procedures list'}
+                  className="mt-1.5 rounded-2xl bg-white border border-[#C63872]/60 shadow-[0_8px_22px_-8px_rgba(45,27,34,0.18)] p-1.5 space-y-1 animate-pop-in"
+                >
                   {SERVICES.map((s) => {
                     const isSelected = s.id === bookingServiceId;
                     return (
                       <button
                         key={s.id}
                         type="button"
+                        role="option"
+                        aria-selected={isSelected}
                         onClick={() => {
                           setBookingServiceId(s.id);
                           setOpenDropdown(null);
@@ -494,9 +529,15 @@ export const BookingModal = memo(function BookingModal({
               </button>
 
               {openDropdown === 'doctor' && (
-                <div className="mt-1.5 rounded-2xl bg-white border border-[#C63872]/60 shadow-[0_8px_22px_-8px_rgba(45,27,34,0.18)] p-1.5 space-y-1 animate-pop-in">
+                <div
+                  role="listbox"
+                  aria-label={isRtl ? 'قائمة الأطباء' : 'Specialists list'}
+                  className="mt-1.5 rounded-2xl bg-white border border-[#C63872]/60 shadow-[0_8px_22px_-8px_rgba(45,27,34,0.18)] p-1.5 space-y-1 animate-pop-in"
+                >
                   <button
                     type="button"
+                    role="option"
+                    aria-selected={selectedDoctorId === 'any'}
                     onClick={() => {
                       setSelectedDoctorId('any');
                       setOpenDropdown(null);
@@ -635,10 +676,14 @@ export const BookingModal = memo(function BookingModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[12px] font-semibold text-[#4E3741] mb-1">
+                <label
+                  htmlFor="booking-patient-name"
+                  className="block text-[12px] font-semibold text-[#4E3741] mb-1"
+                >
                   {isRtl ? 'الاسم الكامل' : 'Full Name'}
                 </label>
                 <input
+                  id="booking-patient-name"
                   type="text"
                   required
                   placeholder={isRtl ? 'مثال: سارة العتيبي' : 'e.g., Sarah Al-Otaibi'}
@@ -659,14 +704,18 @@ export const BookingModal = memo(function BookingModal({
               </div>
 
               <div>
-                <label className="block text-[12px] font-semibold text-[#4E3741] mb-1">
+                <label
+                  htmlFor="booking-patient-phone"
+                  className="block text-[12px] font-semibold text-[#4E3741] mb-1"
+                >
                   {isRtl ? 'رقم الجوال' : 'Mobile Number'}
                 </label>
                 <input
+                  id="booking-patient-phone"
                   type="tel"
                   required
                   dir="ltr"
-                  placeholder={isRtl ? '05X XXX XXXX' : '05X XXX XXXX'}
+                  placeholder="05X XXX XXXX"
                   value={patientPhone}
                   onChange={(e) => setPatientPhone(e.target.value)}
                   aria-invalid={submitAttempted && isPhoneInvalid}
@@ -687,10 +736,14 @@ export const BookingModal = memo(function BookingModal({
             </div>
 
             <div>
-              <label className="block text-[12px] font-semibold text-[#4E3741] mb-1">
+              <label
+                htmlFor="booking-notes"
+                className="block text-[12px] font-semibold text-[#4E3741] mb-1"
+              >
                 {isRtl ? 'إضافة ملاحظة للارسال (اختياري)' : 'Additional Note (Optional)'}
               </label>
               <textarea
+                id="booking-notes"
                 rows={2}
                 placeholder={
                   isRtl
@@ -708,7 +761,13 @@ export const BookingModal = memo(function BookingModal({
                 href={liveWhatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setBookingConfirmed(true)}
+                onClick={() => {
+                  trackClinicEvent('submit_booking', {
+                    serviceId: selectedService.id,
+                    doctorId: selectedDoctorId,
+                  });
+                  setBookingConfirmed(true);
+                }}
                 className="mt-1 w-full min-h-[46px] rounded-full bg-white border-2 border-[#25D366] text-[#146C35] hover:bg-[#F3FCF6] text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-[0_6px_18px_-4px_rgba(37,211,102,0.28)] active:scale-[0.98] transition-transform"
               >
                 <WhatsAppIcon size={22} />

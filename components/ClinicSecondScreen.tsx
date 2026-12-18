@@ -12,15 +12,15 @@ import { PricingSection } from './PricingSection';
 import { GallerySection } from './GallerySection';
 import { FaqAndContactSection } from './FaqAndContactSection';
 
-interface VeloraSecondScreenProps {
+interface ClinicSecondScreenProps {
   lang: Lang;
   onBookAppointment: (serviceId?: string, prefillNote?: string) => void;
 }
 
-const VeloraSecondScreen = memo(function VeloraSecondScreen({
+const ClinicSecondScreen = memo(function ClinicSecondScreen({
   lang,
   onBookAppointment,
-}: VeloraSecondScreenProps) {
+}: ClinicSecondScreenProps) {
   const isRtl = lang === 'ar';
   const DirArrow = isRtl ? ArrowLeft : ArrowRight;
 
@@ -120,4 +120,4 @@ const VeloraSecondScreen = memo(function VeloraSecondScreen({
   );
 });
 
-export default VeloraSecondScreen;
+export default ClinicSecondScreen;

@@ -2,8 +2,14 @@
 
 import React, { memo, useRef, useState } from 'react';
 import Image, { type StaticImageData } from 'next/image';
-import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
-import type { Lang, LocalizedValue } from '@/lib/clinic-data';
+import { ChevronLeft, ChevronRight, ExternalLink, Star } from 'lucide-react';
+import {
+  CLINIC_GOOGLE_RATING,
+  CLINIC_GOOGLE_REVIEWS_URL,
+  type Lang,
+  type LocalizedValue,
+} from '@/lib/clinic-data';
+import { trackClinicEvent } from '@/lib/tracking';
 import revealClient1 from '@/src/assets/images/reveal_client_1_1797591189710.jpg';
 import revealClient2 from '@/src/assets/images/reveal_client_2_1797591188875.jpg';
 import revealClient3 from '@/src/assets/images/reveal_client_3_1797591189086.jpg';
@@ -122,10 +128,22 @@ export const TestimonialsSection = memo(function TestimonialsSection({
             </h2>
             <span className="h-[1px] w-6 bg-[#DFC3CF]" aria-hidden="true" />
           </div>
-          <p className="mt-0.5 text-[12px] font-medium text-[#4E3741]">
-            {isRtl
-              ? 'تقييم خرائط جوجل 4.7 / 5 · اسحبي لقراءة المزيد'
-              : '4.7 / 5 on Google Maps · Swipe to read real stories'}
+          <p className="mt-0.5 text-[12px] font-medium text-[#4E3741] flex flex-wrap items-center justify-center gap-1">
+            <a
+              href={CLINIC_GOOGLE_REVIEWS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackClinicEvent('reviews_click', { location: 'testimonials' })}
+              className="inline-flex items-center gap-1 font-semibold text-[#C63872] hover:underline"
+            >
+              <span>
+                {isRtl
+                  ? `تقييم خرائط جوجل ${CLINIC_GOOGLE_RATING} / 5`
+                  : `${CLINIC_GOOGLE_RATING} / 5 on Google Maps`}
+              </span>
+              <ExternalLink className="w-3 h-3 shrink-0" />
+            </a>
+            <span>· {isRtl ? 'اسحبي لقراءة المزيد' : 'Swipe to read real stories'}</span>
           </p>
         </div>
 

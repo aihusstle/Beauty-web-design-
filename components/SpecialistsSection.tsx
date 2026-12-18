@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { SPECIALISTS, type Lang, type Specialist } from '@/lib/clinic-data';
+import { useModalBehavior } from '@/lib/use-modal-behavior';
 import revealDoctorConsultant from '@/src/assets/images/reveal_doctor_consultant_1797589220305.jpg';
 import specialistMale from '@/src/assets/images/specialist_male_lead_1797516754303.jpg';
 import specialistJames from '@/src/assets/images/specialist_james_laser_1797517326623.jpg';
@@ -37,13 +38,15 @@ export const SpecialistsSection = memo(function SpecialistsSection({
   const isAr = lang === 'ar';
   const ArrowActionIcon = isAr ? ArrowLeft : ArrowRight;
 
+  useModalBehavior(Boolean(selectedSpecialist), () => setSelectedSpecialist(null));
+
   const handleOpenDoctor = (doc: Specialist) => {
     setActiveDocId(doc.id);
     setSelectedSpecialist(doc);
   };
 
   return (
-    <section id="specialists" className="pt-5 pb-6 px-3.5 bg-white">
+    <section id="specialists" className="pt-5 pb-6 px-3.5 bg-white scroll-mt-16">
       <div className="text-center">
         <div className="flex items-center justify-center gap-3">
           <span className="h-[1px] w-7 bg-[#DFC3CF]" aria-hidden="true" />
@@ -74,15 +77,7 @@ export const SpecialistsSection = memo(function SpecialistsSection({
           return (
             <article
               key={doc.id}
-              role="button"
-              tabIndex={0}
               onClick={() => handleOpenDoctor(doc)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleOpenDoctor(doc);
-                }
-              }}
               className={`rounded-[22px] p-3.5 cursor-pointer select-none group active:scale-[0.99] transition-[border-color,background-color,box-shadow] duration-150 ${
                 isHighlighted
                   ? 'bg-[#FFFAFC] border border-[#C63872]/60 shadow-[0_8px_22px_-12px_rgba(198,56,114,0.22)]'
@@ -217,6 +212,9 @@ export const SpecialistsSection = memo(function SpecialistsSection({
           onClick={() => setSelectedSpecialist(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedSpecialist.name[lang]}
             dir={isAr ? 'rtl' : 'ltr'}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[392px] bg-white rounded-[26px] overflow-hidden border border-[#F0DCE5] shadow-2xl max-h-[90dvh] overflow-y-auto animate-pop-in ${

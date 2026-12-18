@@ -1,61 +1,65 @@
 import type { LucideIcon } from 'lucide-react';
 import { Flower2, Heart, ShieldCheck, Sparkles, Syringe, Zap } from 'lucide-react';
+import { CLINIC_CONFIG, type Lang, type LocalizedValue } from './clinic-config';
 
-export type Lang = 'ar' | 'en';
+export type { Lang, LocalizedValue };
 
-export const WHATSAPP_NUMBER = '966562624285';
-export const CLINIC_PHONE_DISPLAY = '+966 56 262 4285';
-export const CLINIC_PHONE_TEL = 'tel:+966562624285';
-export const CLINIC_SECONDARY_PHONE = '+966 53 333 4643';
-export const CLINIC_MAPS_URL =
-  'https://www.google.com/maps/search/?api=1&query=Reveal+Clinics+An+Nafal+Riyadh';
-export const CLINIC_LINKTREE_URL = 'https://linktr.ee/reveal.clinics';
+export const WHATSAPP_NUMBER = CLINIC_CONFIG.contact.whatsappNumber;
+export const CLINIC_PHONE_DISPLAY = CLINIC_CONFIG.contact.phoneDisplay;
+export const CLINIC_PHONE_TEL = CLINIC_CONFIG.contact.phoneTel;
+export const CLINIC_SECONDARY_PHONE = CLINIC_CONFIG.contact.secondaryPhoneDisplay;
+export const CLINIC_SECONDARY_PHONE_TEL = CLINIC_CONFIG.contact.secondaryPhoneTel;
+export const CLINIC_MAPS_URL = CLINIC_CONFIG.contact.mapsUrl;
+export const CLINIC_MAPS_EMBED_URL = CLINIC_CONFIG.contact.mapsEmbedUrl;
+export const CLINIC_GOOGLE_REVIEWS_URL = CLINIC_CONFIG.contact.googleReviewsUrl;
+export const CLINIC_GOOGLE_RATING = CLINIC_CONFIG.contact.googleRating;
+export const CLINIC_LINKTREE_URL = CLINIC_CONFIG.contact.linktreeUrl;
 
 export const CLINIC_TEXT = {
   ar: {
-    brandName: 'عيادات ريفيل',
-    brandSub: 'Reveal Clinics · الرياض',
-    address: '2484 شارع محمد المقديمي، حي النفل، الرياض 13312',
-    hours: 'السبت – الخميس · 1:30 ظ – 10:00 م (الجمعة مغلق)',
+    brandName: CLINIC_CONFIG.brand.ar.name,
+    brandSub: CLINIC_CONFIG.brand.ar.sub,
+    address: CLINIC_CONFIG.brand.ar.address,
+    hours: CLINIC_CONFIG.brand.ar.hours,
   },
   en: {
-    brandName: 'Reveal Clinics',
-    brandSub: 'An Nafal · Riyadh',
-    address: '2484 Muhammad Al Maqdimi St, An Nafal, Riyadh 13312',
-    hours: 'Sat – Thu · 1:30 PM – 10:00 PM (Fri Closed)',
+    brandName: CLINIC_CONFIG.brand.en.name,
+    brandSub: CLINIC_CONFIG.brand.en.sub,
+    address: CLINIC_CONFIG.brand.en.address,
+    hours: CLINIC_CONFIG.brand.en.hours,
   },
 } as const;
 
 export const SOCIAL_ICON_LINKS = [
   {
     id: 'whatsapp',
-    labelAr: 'واتساب عيادات ريفيل',
-    labelEn: 'Reveal Clinics WhatsApp',
+    labelAr: `واتساب ${CLINIC_CONFIG.brand.ar.name}`,
+    labelEn: `${CLINIC_CONFIG.brand.en.name} WhatsApp`,
     href: `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}`,
   },
   {
     id: 'tiktok-clinic',
-    labelAr: 'تيك توك عيادات ريفيل',
-    labelEn: 'Reveal Clinics TikTok',
-    href: 'https://linktr.ee/reveal.clinics',
+    labelAr: `تيك توك ${CLINIC_CONFIG.brand.ar.name}`,
+    labelEn: `${CLINIC_CONFIG.brand.en.name} TikTok`,
+    href: CLINIC_CONFIG.social.tiktokClinic,
   },
   {
     id: 'tiktok-doctor',
     labelAr: 'تيك توك د. هيثم القزلان (@halgzlan)',
     labelEn: 'Dr. Haitham Al-Gzlan TikTok (@halgzlan)',
-    href: 'https://www.tiktok.com/@halgzlan',
+    href: CLINIC_CONFIG.social.tiktokDoctor,
   },
   {
     id: 'instagram',
     labelAr: 'إنستغرام (@haithamalgzlan)',
     labelEn: 'Instagram (@haithamalgzlan)',
-    href: 'https://www.instagram.com/haithamalgzlan/',
+    href: CLINIC_CONFIG.social.instagram,
   },
   {
     id: 'snapchat',
-    labelAr: 'سناب شات عيادات ريفيل',
-    labelEn: 'Reveal Clinics Snapchat',
-    href: 'https://linktr.ee/reveal.clinics',
+    labelAr: `سناب شات ${CLINIC_CONFIG.brand.ar.name}`,
+    labelEn: `${CLINIC_CONFIG.brand.en.name} Snapchat`,
+    href: CLINIC_CONFIG.social.snapchat,
   },
   {
     id: 'phone',
@@ -65,19 +69,14 @@ export const SOCIAL_ICON_LINKS = [
   },
   {
     id: 'linktree',
-    labelAr: 'جميع روابط عيادات ريفيل (Linktree)',
-    labelEn: 'All Official Links (Linktree)',
+    labelAr: `جميع روابط ${CLINIC_CONFIG.brand.ar.name}`,
+    labelEn: 'All Official Links',
     href: CLINIC_LINKTREE_URL,
   },
 ];
 
 export function buildWhatsAppUrl(message: string): string {
   return `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(message)}`;
-}
-
-export interface LocalizedValue {
-  ar: string;
-  en: string;
 }
 
 export interface ServiceItem {
@@ -262,8 +261,8 @@ export const SERVICES: ServiceItem[] = [
     },
     price: { ar: '850 ر.س', en: 'SAR 850' },
     summary: {
-      ar: 'تقييم طبي دقيق لأسباب التساقط والتحاليل مع خطة دوائية وحقن محفزات البصيلات لإعادة إنبات الشعر وتقويته.',
-      en: 'Clinical scalp evaluation paired with targeted follicle biostimulators and evidence-based medical protocols to curb shedding and boost density.',
+      ar: 'تقييم طبي دقيق لأسباب التساقط (مع طلب التحاليل عند الحاجة بتكلفة منفصلة) وخطة دوائية وحقن محفزات البصيلات لإعادة إنبات الشعر وتقويته.',
+      en: 'Clinical scalp evaluation (lab tests ordered separately if needed) paired with targeted follicle biostimulators and evidence-based medical protocols to curb shedding and boost density.',
     },
     idealFor: {
       ar: 'فراغات مقدمة الرأس وضعف الشعرة.',
@@ -637,8 +636,8 @@ export const FAQS: FaqItem[] = [
       en: 'When do results appear and how long do they last?',
     },
     a: {
-      ar: 'البوتوكس يبدأ خلال 5–7 أيام ويدوم 4–6 أشهر؛ الفيلر فوري ويدوم 9–18 شهراً؛ محفزات الكولاجين (راديس وسكولبترا) و Ultherapy تتزايد نتائجها خلال 4–12 أسبوعاً وتدوم حتى سنتين.',
-      en: 'Botox settles in 5–7 days (lasts 4–6 months); fillers are immediate (9–18 months); Sculptra/Radiesse and Ultherapy build collagen over 4–12 weeks and last up to 18–24 months.',
+      ar: 'البوتوكس يبدأ خلال 5–10 أيام ويدوم 4–6 أشهر؛ الفيلر فوري ويدوم 9–18 شهراً؛ محفزات الكولاجين (راديس وسكولبترا) و Ultherapy تتزايد نتائجها خلال 4–12 أسبوعاً وتدوم حتى سنتين.',
+      en: 'Botox settles in 5–10 days (lasts 4–6 months); fillers are immediate (9–18 months); Sculptra/Radiesse and Ultherapy build collagen over 4–12 weeks and last up to 18–24 months.',
     },
   },
   {

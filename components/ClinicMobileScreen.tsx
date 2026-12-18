@@ -30,8 +30,12 @@ import revealHeroBeauty from '@/src/assets/images/reveal_hero_cutout.png';
 import revealDecorHero from '@/src/assets/images/reveal_luxury_decor_hero_1797590002418.jpg';
 import revealTreatmentSuite from '@/src/assets/images/reveal_treatment_suite_1797590003136.jpg';
 import revealClinicLounge from '@/src/assets/images/reveal_clinic_lounge_1797589220254.jpg';
+import { CLINIC_CONFIG } from '@/lib/clinic-config';
+import { trackClinicEvent } from '@/lib/tracking';
+import { useModalBehavior } from '@/lib/use-modal-behavior';
 import {
   buildWhatsAppUrl,
+  CLINIC_GOOGLE_RATING,
   CLINIC_LINKTREE_URL,
   CLINIC_PHONE_DISPLAY,
   CLINIC_PHONE_TEL,
@@ -40,11 +44,11 @@ import {
   type Lang,
   type ServiceItem,
 } from '@/lib/clinic-data';
-import VeloraSecondScreen from './VeloraSecondScreen';
+import ClinicSecondScreen from './ClinicSecondScreen';
 import { BookingModal } from './BookingModal';
 import { HeroFluidWaves } from './WaveLayers';
 
-const FALLBACK_SHARE_URL = 'https://linktr.ee/reveal.clinics';
+const FALLBACK_SHARE_URL = CLINIC_CONFIG.contact.linktreeUrl;
 const subscribeNoop = () => () => {};
 const getClientShareUrl = () => {
   if (typeof window === 'undefined') return FALLBACK_SHARE_URL;
@@ -79,8 +83,8 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
 
   return (
     <>
-      {/* ================= SCROLLING HEADER (MOVES WITH PAGE) ================= */}
-      <header className="relative z-30 flex items-center justify-between gap-1.5 px-3 pt-[max(0.7rem,env(safe-area-inset-top))] pb-2.5 bg-white border-b border-[#F2E2E9]">
+      {/* ================= STICKY HEADER ================= */}
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-1.5 px-3 pt-[max(0.7rem,env(safe-area-inset-top))] pb-2.5 bg-white/95 backdrop-blur-xs border-b border-[#F2E2E9]">
         <a
           href="#hero"
           className="flex-1 flex items-center gap-2 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83B73] rounded-lg py-0.5"
@@ -144,7 +148,7 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
       {/* ================= EDITORIAL HERO MATCHING TEMPLATE (LARGE 3D CUTOUT + BIGGER TYPE) ================= */}
       <section
         id="hero"
-        className="relative bg-white overflow-x-clip"
+        className="relative bg-white overflow-x-clip scroll-mt-16"
       >
         <div
           className="relative min-h-[374px] flex items-center overflow-hidden"
@@ -289,7 +293,7 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
               <Star className="w-4 h-4 text-[#C94B7C] stroke-[1.7] shrink-0" />
               <div className="leading-tight">
                 <div className="text-[14.5px] font-bold text-[#2D1B22] tabular-nums" dir="ltr">
-                  4.7/5
+                  {CLINIC_GOOGLE_RATING}/5
                 </div>
                 <div className="text-[10.5px] font-medium leading-[1.25] text-[#4E3741]">
                   {isRtl ? 'تقييم جوجل' : 'Google Rating'}
@@ -301,7 +305,7 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
       </section>
 
       {/* ================= OUR SERVICES SECTION (WITH PRICE, DURATION & PAIN LEVEL) ================= */}
-      <section id="services" className="bg-[#FDF9FB] border-t border-[#F4E6EC] pt-5 pb-5 px-4">
+      <section id="services" className="bg-[#FDF9FB] border-t border-[#F4E6EC] pt-5 pb-5 px-4 scroll-mt-16">
         <div className="text-center">
           <div className="flex items-center justify-center gap-3">
             <span className="h-[1px] w-7 bg-[#E7D3DC]" aria-hidden="true" />
@@ -366,7 +370,7 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
       {/* ================= CLEAN NORMAL ABOUT REVEAL SECTION (NO PETALS & NO WAVES) ================= */}
       <section
         id="about"
-        className={`relative bg-white border-y border-[#F3DCE6] py-6 px-4 ${
+        className={`relative bg-white border-y border-[#F3DCE6] py-6 px-4 scroll-mt-16 ${
           isRtl ? 'text-right' : 'text-left'
         }`}
       >
@@ -480,8 +484,8 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
   );
 });
 
-export default function VeloraMobileScreen() {
-  const [lang, setLang] = useState<Lang>('ar');
+export default function ClinicMobileScreen() {
+  const [lang, setLang] = useState<Lang>(CLINIC_CONFIG.defaultLang);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingInitialServiceId, setBookingInitialServiceId] = useState(SERVICES[0].id);
@@ -491,7 +495,18 @@ export default function VeloraMobileScreen() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [linkCopyFailed, setLinkCopyFailed] = useState(false);
   const shareUrl = useSyncExternalStore(subscribeNoop, getClientShareUrl, getServerShareUrl);
+
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const closeVideo = useCallback(() => setVideoOpen(false), []);
+  const closeAbout = useCallback(() => setAboutOpen(false), []);
+  const closeService = useCallback(() => setSelectedService(null), []);
+
+  useModalBehavior(menuOpen, closeMenu);
+  useModalBehavior(videoOpen, closeVideo);
+  useModalBehavior(aboutOpen, closeAbout);
+  useModalBehavior(Boolean(selectedService), closeService);
 
   const isRtl = lang === 'ar';
   const DirArrow = isRtl ? ArrowLeft : ArrowRight;
@@ -535,10 +550,13 @@ export default function VeloraMobileScreen() {
   const handleCopyShareUrl = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl);
+      setLinkCopyFailed(false);
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2000);
     } catch {
       setLinkCopied(false);
+      setLinkCopyFailed(true);
+      setTimeout(() => setLinkCopyFailed(false), 2500);
     }
   };
 
@@ -546,8 +564,14 @@ export default function VeloraMobileScreen() {
     setLang((prev) => (prev === 'ar' ? 'en' : 'ar'));
   }, []);
 
+  const handleSelectService = useCallback((service: ServiceItem) => {
+    trackClinicEvent('view_service', { serviceId: service.id });
+    setSelectedService(service);
+  }, []);
+
   const openBookingWithService = useCallback(
     (serviceId?: string, prefillNote?: string) => {
+      trackClinicEvent('open_booking', { serviceId: serviceId || SERVICES[0].id });
       setBookingInitialServiceId(serviceId || SERVICES[0].id);
       setBookingInitialNotes(prefillNote || '');
       setSelectedService(null);
@@ -564,8 +588,8 @@ export default function VeloraMobileScreen() {
 
   const whatsappDirectUrl = buildWhatsAppUrl(
     isRtl
-      ? 'مرحباً عيادات ريفيل (الرياض - حي النفل)، أرغب في حجز موعد أو الاستفسار عن الخدمات والعروض.'
-      : 'Hello Reveal Clinics (An Nafal, Riyadh), I would like to book an appointment or ask about treatments.'
+      ? `مرحباً ${CLINIC_CONFIG.brand.ar.name}، أرغب في حجز موعد أو الاستفسار عن الخدمات والعروض.`
+      : `Hello ${CLINIC_CONFIG.brand.en.name}, I would like to book an appointment or ask about treatments.`
   );
 
   return (
@@ -584,10 +608,10 @@ export default function VeloraMobileScreen() {
           onOpenMenu={openMenu}
           onOpenVideo={openVideo}
           onOpenAbout={openAbout}
-          onSelectService={setSelectedService}
+          onSelectService={handleSelectService}
         />
 
-        <VeloraSecondScreen lang={lang} onBookAppointment={openBookingWithService} />
+        <ClinicSecondScreen lang={lang} onBookAppointment={openBookingWithService} />
 
         {/* ================= FLOATING ICON-ONLY WHATSAPP BUTTON ================= */}
         <div
@@ -599,10 +623,11 @@ export default function VeloraMobileScreen() {
             href={whatsappDirectUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackClinicEvent('whatsapp_click', { location: 'floating_button' })}
             aria-label={
               isRtl
                 ? `التواصل عبر واتساب (${CLINIC_PHONE_DISPLAY})`
-                : `WhatsApp Reveal Clinics (${CLINIC_PHONE_DISPLAY})`
+                : `WhatsApp ${CLINIC_CONFIG.brand.en.name} (${CLINIC_PHONE_DISPLAY})`
             }
             className="w-12 h-12 rounded-full bg-white border border-[#E7F6EC] ring-1 ring-[#25D366]/25 shadow-md hover:scale-105 flex items-center justify-center active:scale-95 transition-transform"
           >
@@ -617,6 +642,9 @@ export default function VeloraMobileScreen() {
             onClick={() => setMenuOpen(false)}
           >
             <nav
+              role="dialog"
+              aria-modal="true"
+              aria-label={isRtl ? 'قائمة التنقل' : 'Navigation menu'}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-[412px] md:max-w-[520px] lg:max-w-[412px] bg-white rounded-b-[28px] shadow-xl p-5 border-b border-[#F5DCE6] animate-drawer-down"
             >
@@ -694,6 +722,7 @@ export default function VeloraMobileScreen() {
                   href={whatsappDirectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackClinicEvent('whatsapp_click', { location: 'menu' })}
                   className="min-h-[40px] rounded-full bg-white border border-[#F3C8DA] shadow-xs text-[#2D1B22] text-[11.5px] font-semibold flex items-center justify-center gap-1"
                 >
                   <WhatsAppIcon size={18} />
@@ -701,6 +730,7 @@ export default function VeloraMobileScreen() {
                 </a>
                 <a
                   href={CLINIC_PHONE_TEL}
+                  onClick={() => trackClinicEvent('call_click', { location: 'menu' })}
                   className="min-h-[40px] rounded-full bg-[#FDF0F5] border border-[#F0D4E0] text-[#2D1B22] text-[11.5px] font-semibold flex items-center justify-center gap-1"
                 >
                   <Phone className="w-3.5 h-3.5 text-[#C63872]" />
@@ -728,6 +758,9 @@ export default function VeloraMobileScreen() {
             onClick={() => setSelectedService(null)}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedService.title[lang]}
               onClick={(e) => e.stopPropagation()}
               className={`w-full max-w-[412px] bg-white rounded-t-[28px] p-6 shadow-2xl border-t border-[#F5DCE6] animate-sheet-up max-h-[88dvh] overflow-y-auto ${
                 isRtl ? 'text-right' : 'text-left'
@@ -827,6 +860,9 @@ export default function VeloraMobileScreen() {
             onClick={() => setVideoOpen(false)}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={isRtl ? 'صور العيادة والديكور' : 'Clinic Photo Gallery'}
               onClick={(e) => e.stopPropagation()}
               className={`w-full max-w-[392px] bg-white rounded-[24px] p-5 shadow-2xl border border-[#F0DCE5] animate-pop-in ${
                 isRtl ? 'text-right' : 'text-left'
@@ -907,6 +943,9 @@ export default function VeloraMobileScreen() {
             onClick={() => setAboutOpen(false)}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={isRtl ? 'عن العيادة' : 'About Clinic'}
               onClick={(e) => e.stopPropagation()}
               className={`w-full max-w-[412px] bg-white rounded-t-[28px] p-6 shadow-2xl border-t border-[#F5DCE6] animate-sheet-up ${
                 isRtl ? 'text-right' : 'text-left'
@@ -979,8 +1018,8 @@ export default function VeloraMobileScreen() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[14.5px] font-bold text-[#2D1B22] tabular-nums" dir="ltr">
-                    4.7/5
+                  <div className="text-[14px] font-bold text-[#2D1B22] tabular-nums" dir="ltr">
+                    {CLINIC_GOOGLE_RATING}/5
                   </div>
                   <div className="text-[10.5px] text-[#5C4750]">
                     {isRtl ? 'تقييم جوجل' : 'Google Rating'}
@@ -1091,6 +1130,10 @@ export default function VeloraMobileScreen() {
                   <Check className="w-3.5 h-3.5 text-[#1B9E4B]" />
                   <span>{isRtl ? 'تم نسخ الرابط' : 'Link Copied'}</span>
                 </>
+              ) : linkCopyFailed ? (
+                <span className="text-[#C63872]">
+                  {isRtl ? 'تعذّر النسخ، انسخ الرابط يدوياً' : 'Copy failed — copy manually'}
+                </span>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5 text-[#C63872]" />

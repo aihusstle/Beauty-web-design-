@@ -36,7 +36,7 @@ export const PricingSection = memo(function PricingSection({
   };
 
   return (
-    <section id="offers" className="pt-6 pb-4 bg-white">
+    <section id="offers" className="pt-6 pb-4 bg-white scroll-mt-16">
       <div className="px-4 text-center">
         <div className="flex items-center justify-center gap-3">
           <span className="h-[1px] w-7 bg-[#DFC3CF]" aria-hidden="true" />
@@ -87,17 +87,9 @@ export const PricingSection = memo(function PricingSection({
             const isSelected = selectedOfferId === offer.id;
             const photo = OFFER_PHOTOS[offer.id] || serviceBotoxFillers;
             return (
-              <div
+              <article
                 key={offer.id}
-                role="button"
-                tabIndex={0}
                 onClick={() => setSelectedOfferId(offer.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedOfferId(offer.id);
-                  }
-                }}
                 className={`relative w-[232px] shrink-0 snap-center rounded-[22px] p-3 flex flex-col justify-between transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer select-none ${
                   isSelected
                     ? 'border-2 border-[#C63872] bg-[#FFF8FB] shadow-[0_8px_22px_-12px_rgba(198,56,114,0.22)]'
@@ -183,7 +175,7 @@ export const PricingSection = memo(function PricingSection({
                 >
                   {isAr ? 'احجزي العرض الآن' : 'Book This Offer'}
                 </button>
-              </div>
+              </article>
             );
           })}
         </div>

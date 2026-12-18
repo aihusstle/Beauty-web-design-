@@ -2,6 +2,7 @@
 
 import React, { memo, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,13 +22,17 @@ import {
 } from 'lucide-react';
 import revealClinicLogo from '@/src/assets/images/reveal_clinic_logo_1797591189135.jpg';
 import { WhatsAppIcon } from './WhatsAppIcon';
+import { CLINIC_CONFIG } from '@/lib/clinic-config';
+import { trackClinicEvent } from '@/lib/tracking';
 import {
   buildWhatsAppUrl,
   CLINIC_LINKTREE_URL,
+  CLINIC_MAPS_EMBED_URL,
   CLINIC_MAPS_URL,
   CLINIC_PHONE_DISPLAY,
   CLINIC_PHONE_TEL,
   CLINIC_SECONDARY_PHONE,
+  CLINIC_SECONDARY_PHONE_TEL,
   CLINIC_TEXT,
   FAQS,
   SOCIAL_ICON_LINKS,
@@ -59,7 +64,24 @@ export const FaqAndContactSection = memo(function FaqAndContactSection({
   const [faqFilter, setFaqFilter] = useState<FaqFilter>('all');
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQS[0].id);
   const [showAllFaqs, setShowAllFaqs] = useState(true);
-  const [legalNotice, setLegalNotice] = useState<string | null>(null);
+  const { legal } = CLINIC_CONFIG;
+  const licenseParts = [
+    legal.mohLicenseNumber
+      ? isRtl
+        ? `ترخيص الصحة: ${legal.mohLicenseNumber}`
+        : `MOH: ${legal.mohLicenseNumber}`
+      : '',
+    legal.crNumber
+      ? isRtl
+        ? `س.ت: ${legal.crNumber}`
+        : `CR: ${legal.crNumber}`
+      : '',
+    legal.vatNumber
+      ? isRtl
+        ? `الرقم الضريبي: ${legal.vatNumber}`
+        : `VAT: ${legal.vatNumber}`
+      : '',
+  ].filter(Boolean);
 
   const filteredFaqs =
     faqFilter === 'all' ? FAQS : FAQS.filter((f) => f.category === faqFilter);
@@ -87,7 +109,7 @@ export const FaqAndContactSection = memo(function FaqAndContactSection({
       {/* ================= 5. COMPREHENSIVE PATIENT-CONCERNS FAQ ================= */}
       <section
         id="faq"
-        className="bg-gradient-to-b from-[#FDF5F8] via-[#FCF8FA] to-[#FDF6F9] pt-6 pb-6 px-4"
+        className="bg-gradient-to-b from-[#FDF5F8] via-[#FCF8FA] to-[#FDF6F9] pt-6 pb-6 px-4 scroll-mt-16"
       >
         <div className="text-center">
           <h2 className="font-serif text-[22px] font-bold text-[#2D1B22]">
@@ -192,7 +214,7 @@ export const FaqAndContactSection = memo(function FaqAndContactSection({
       {/* ================= 6. VISIT OUR CLINIC & REAL GOOGLE MAPS ================= */}
       <section
         id="contact"
-        className="relative px-4 pt-3 pb-6 bg-[#FDF6F9] overflow-hidden"
+        className="relative px-4 pt-3 pb-6 bg-[#FDF6F9] overflow-hidden scroll-mt-16"
       >
         <div className="relative rounded-[24px] bg-white border border-[#F0DCE5] p-4 shadow-sm space-y-3.5">
           <div className={isRtl ? 'text-right' : 'text-left'}>
@@ -214,21 +236,31 @@ export const FaqAndContactSection = memo(function FaqAndContactSection({
                 <Clock className="w-4 h-4 text-[#C63872] shrink-0 mt-0.5" />
                 <span className="leading-[1.45]">{clinic.hours}</span>
               </div>
-              <a
-                href={CLINIC_PHONE_TEL}
-                className="flex items-center gap-2 hover:text-[#C63872] tabular-nums py-0.5 w-fit"
-              >
-                <Phone className="w-4 h-4 text-[#C63872] shrink-0" />
-                <span dir="ltr">{CLINIC_PHONE_DISPLAY}</span>
-              </a>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <a
+                  href={CLINIC_PHONE_TEL}
+                  onClick={() => trackClinicEvent('call_click', { location: 'contact' })}
+                  className="flex items-center gap-2 hover:text-[#C63872] tabular-nums py-0.5 w-fit"
+                >
+                  <Phone className="w-4 h-4 text-[#C63872] shrink-0" />
+                  <span dir="ltr">{CLINIC_PHONE_DISPLAY}</span>
+                </a>
+                <a
+                  href={CLINIC_SECONDARY_PHONE_TEL}
+                  onClick={() => trackClinicEvent('call_click', { location: 'contact_secondary' })}
+                  className="flex items-center gap-1.5 text-[11.5px] text-[#5C4750] hover:text-[#C63872] tabular-nums py-0.5 w-fit"
+                >
+                  <span dir="ltr">{CLINIC_SECONDARY_PHONE}</span>
+                </a>
+              </div>
             </div>
           </div>
 
-          {/* Embedded Google Map (replaces fake hand-drawn SVG map) */}
+          {/* Embedded Google Map */}
           <div className="relative w-full h-[200px] rounded-2xl overflow-hidden border border-[#F0DCE5] bg-[#F4EFEA]">
             <iframe
               title={isRtl ? 'موقع عيادات ريفيل على خرائط جوجل' : 'Reveal Clinics on Google Maps'}
-              src="https://maps.google.com/maps?q=Reveal+Clinics+An+Nafal+Riyadh&t=&z=15&ie=UTF8&iwloc=&output=embed"
+              src={CLINIC_MAPS_EMBED_URL}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               className="w-full h-full border-0"
@@ -240,6 +272,7 @@ export const FaqAndContactSection = memo(function FaqAndContactSection({
               href={CLINIC_MAPS_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackClinicEvent('maps_click', { location: 'contact' })}
               className="min-h-[42px] px-3 py-2 rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98] transition-transform whitespace-nowrap"
             >
               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -249,6 +282,7 @@ export const FaqAndContactSection = memo(function FaqAndContactSection({
               href={whatsappChatUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackClinicEvent('whatsapp_click', { location: 'contact' })}
               className="min-h-[42px] px-3 py-2 rounded-full bg-white border border-[#EBC0D2] text-[#2D1B22] hover:bg-[#FFF8FB] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform whitespace-nowrap"
             >
               <WhatsAppIcon size={18} />
@@ -408,64 +442,35 @@ export const FaqAndContactSection = memo(function FaqAndContactSection({
             <p>
               {clinic.address} · <span dir="ltr">{CLINIC_PHONE_DISPLAY}</span>
             </p>
-            <p className="mt-0.5">
+            {licenseParts.length > 0 && (
+              <p className="mt-0.5 text-[#F6C8DA] tabular-nums">{licenseParts.join(' · ')}</p>
+            )}
+            <p className="mt-1 text-[10.5px] text-[#CEB0BD] leading-[1.55]">
+              {legal.medicalDisclaimer[lang]} {legal.taxNote[lang]}
+            </p>
+            <p className="mt-1.5">
               {isRtl
-                ? '© 2026 عيادات ريفيل (Reveal Clinics). جميع الحقوق محفوظة.'
-                : '© 2026 Reveal Clinics Riyadh. All rights reserved.'}
+                ? `© 2026 ${clinic.brandName}. جميع الحقوق محفوظة.`
+                : `© 2026 ${clinic.brandName}. All rights reserved.`}
             </p>
             <div className="mt-1.5 flex items-center justify-center gap-2.5">
-              <button
-                type="button"
-                onClick={() =>
-                  setLegalNotice(
-                    isRtl
-                      ? 'سياسة الخصوصية: جميع بيانات المراجعين والملفات الطبية سرية تماماً وفق أنظمة وزارة الصحة.'
-                      : 'Privacy Policy: All patient inquiries and medical records are kept strictly confidential under MOH regulations.'
-                  )
-                }
-                className="hover:text-white transition-colors cursor-pointer"
+              <Link
+                href="/privacy"
+                className="hover:text-white transition-colors underline-offset-2 hover:underline"
               >
                 {isRtl ? 'سياسة الخصوصية' : 'Privacy Policy'}
-              </button>
+              </Link>
               <span aria-hidden="true" className="text-white/30">|</span>
-              <button
-                type="button"
-                onClick={() =>
-                  setLegalNotice(
-                    isRtl
-                      ? 'الشروط والأحكام: يتم تأكيد المواعيد والعروض حسب تقييم الطبيب وتوفر المواعيد.'
-                      : 'Terms & Conditions: Treatment suitability and seasonal packages are confirmed following physician evaluation.'
-                  )
-                }
-                className="hover:text-white transition-colors cursor-pointer"
+              <Link
+                href="/terms"
+                className="hover:text-white transition-colors underline-offset-2 hover:underline"
               >
                 {isRtl ? 'الشروط والأحكام' : 'Terms & Conditions'}
-              </button>
+              </Link>
             </div>
           </div>
         </div>
       </footer>
-
-      {legalNotice && (
-        <div
-          className="fixed inset-0 z-50 bg-[#2D1B22]/35 flex justify-center items-center p-4"
-          onClick={() => setLegalNotice(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[340px] bg-white rounded-2xl p-5 shadow-xl border border-[#F5DCE6] text-center animate-pop-in"
-          >
-            <p className="text-[13px] leading-[1.6] text-[#2D1B22]">{legalNotice}</p>
-            <button
-              type="button"
-              onClick={() => setLegalNotice(null)}
-              className="mt-4 px-5 py-2 rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[12px] font-semibold cursor-pointer"
-            >
-              {isRtl ? 'إغلاق' : 'Close'}
-            </button>
-          </div>
-        </div>
-      )}
     </>
   );
 });

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Lang, LocalizedValue } from '@/lib/clinic-data';
+import { useModalBehavior } from '@/lib/use-modal-behavior';
 import revealDeviceUltherapy from '@/src/assets/images/reveal_device_ultherapy_1797589218546.jpg';
 import revealDevicePicoway from '@/src/assets/images/reveal_device_picoway_1797589219845.jpg';
 import revealDeviceFraxel from '@/src/assets/images/reveal_device_fraxel_1797589218759.jpg';
@@ -265,6 +266,8 @@ export const GallerySection = memo(function GallerySection({
   const isAr = lang === 'ar';
   const ArrowActionIcon = isAr ? ArrowLeft : ArrowRight;
 
+  useModalBehavior(Boolean(activeGalleryItem), () => setActiveGalleryItem(null));
+
   const frontCardRef = useRef<HTMLDivElement | null>(null);
   const pointerStartRef = useRef<{ x: number; y: number; captured: boolean } | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -286,7 +289,7 @@ export const GallerySection = memo(function GallerySection({
   };
 
   return (
-    <section id="gallery" className="relative bg-[#FDF7FA] pt-4 pb-6 px-4 overflow-hidden">
+    <section id="gallery" className="relative bg-[#FDF7FA] pt-4 pb-6 px-4 overflow-hidden scroll-mt-16">
       <div className="relative z-10 text-center">
         <div className="flex items-center justify-center gap-3">
           <span className="h-[1px] w-7 bg-[#DFC3CF]" aria-hidden="true" />
@@ -502,6 +505,9 @@ export const GallerySection = memo(function GallerySection({
           onClick={() => setActiveGalleryItem(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeGalleryItem.title[lang]}
             dir={isAr ? 'rtl' : 'ltr'}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-w-[392px] bg-white rounded-[26px] overflow-hidden border border-[#F0DCE5] shadow-2xl max-h-[90dvh] overflow-y-auto animate-pop-in ${
