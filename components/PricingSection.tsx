@@ -5,15 +5,15 @@ import Image, { type StaticImageData } from 'next/image';
 import { Check, ChevronLeft, ChevronRight, Clock, ShieldCheck } from 'lucide-react';
 import { OFFERS, type Lang } from '@/lib/clinic-data';
 import serviceBotoxFillers from '@/src/assets/images/service_botox_fillers_1797517327903.jpg';
-import serviceGlowFacial from '@/src/assets/images/service_glow_facial_1797517325917.jpg';
-import specialistEmma from '@/src/assets/images/specialist_emma_cosmetic_1797517323645.jpg';
-import clinicLuxuryLobby from '@/src/assets/images/clinic_luxury_lobby_1797516751957.jpg';
+import revealDevicePicoway from '@/src/assets/images/reveal_device_picoway_1797589219845.jpg';
+import revealDeviceUltherapy from '@/src/assets/images/reveal_device_ultherapy_1797589218546.jpg';
+import offerHairCare from '@/src/assets/images/offer_hair_care_1797621310935.jpg';
 
 const OFFER_PHOTOS: Record<string, StaticImageData> = {
   'offer-sculptra-radiance': serviceBotoxFillers,
-  'offer-melasma-clear': serviceGlowFacial,
-  'offer-ultherapy-jawline': specialistEmma,
-  'offer-hair-protocol': clinicLuxuryLobby,
+  'offer-melasma-clear': revealDevicePicoway,
+  'offer-ultherapy-jawline': revealDeviceUltherapy,
+  'offer-hair-protocol': offerHairCare,
 };
 
 export const PricingSection = memo(function PricingSection({
@@ -30,7 +30,9 @@ export const PricingSection = memo(function PricingSection({
   const scrollPricing = (direction: 'prev' | 'next') => {
     const el = pricingScrollRef.current;
     if (!el) return;
-    el.scrollBy({ left: direction === 'next' ? 210 : -210, behavior: 'smooth' });
+    const step = 240;
+    const delta = isAr ? (direction === 'next' ? -step : step) : direction === 'next' ? step : -step;
+    el.scrollBy({ left: delta, behavior: 'smooth' });
   };
 
   return (
@@ -41,45 +43,45 @@ export const PricingSection = memo(function PricingSection({
           <h2 className="font-serif text-[22px] font-bold text-[#2D1B22]">
             {isAr ? (
               <>
-                العروض والباقات <span className="italic text-[#C84E7D]">الموسمية</span>
+                العروض والباقات <span className="text-[#C63872]">الموسمية</span>
               </>
             ) : (
               <>
-                Seasonal <span className="italic text-[#C84E7D]">Offers & Packages</span>
+                Seasonal <span className="italic text-[#C63872]">Offers & Packages</span>
               </>
             )}
           </h2>
           <span className="h-[1px] w-7 bg-[#DFC3CF]" aria-hidden="true" />
         </div>
-        <p className="mt-0.5 text-[12px] font-medium text-[#4E3741]">
+        <p className="mt-1 text-[12.5px] font-medium text-[#4E3741]">
           {isAr
             ? 'أسعار شفافة بالريال · متاح تقسيط تابي وتمارا على 4 دفعات بدون فوائد'
             : 'Transparent SAR pricing · 4 interest-free installments via Tabby & Tamara'}
         </p>
       </div>
 
-      <div className="relative mt-2" dir="ltr">
+      <div className="relative mt-2" dir={isAr ? 'rtl' : 'ltr'}>
         <button
           type="button"
           onClick={() => scrollPricing('prev')}
           aria-label={isAr ? 'العرض السابق' : 'Previous offer'}
-          className="absolute left-1.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-[#F0D4E0] shadow-sm flex items-center justify-center text-[#2D1B22] hover:text-[#C63872] active:scale-95 transition-transform cursor-pointer"
+          className={`absolute ${isAr ? 'right-1.5' : 'left-1.5'} top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 border border-[#EED2DE] shadow-sm flex items-center justify-center text-[#2D1B22] hover:text-[#C63872] active:scale-95 transition-transform cursor-pointer`}
         >
-          <ChevronLeft className="w-4 h-4" />
+          {isAr ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
 
         <button
           type="button"
           onClick={() => scrollPricing('next')}
           aria-label={isAr ? 'العرض التالي' : 'Next offer'}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-[#F0D4E0] shadow-sm flex items-center justify-center text-[#2D1B22] hover:text-[#C63872] active:scale-95 transition-transform cursor-pointer"
+          className={`absolute ${isAr ? 'left-1.5' : 'right-1.5'} top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 border border-[#EED2DE] shadow-sm flex items-center justify-center text-[#2D1B22] hover:text-[#C63872] active:scale-95 transition-transform cursor-pointer`}
         >
-          <ChevronRight className="w-4 h-4" />
+          {isAr ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
         </button>
 
         <div
           ref={pricingScrollRef}
-          className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar px-5 py-3.5 touch-auto overscroll-x-contain"
+          className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar px-5 pt-4 pb-3 touch-auto overscroll-x-contain"
         >
           {OFFERS.map((offer) => {
             const isSelected = selectedOfferId === offer.id;
@@ -87,7 +89,6 @@ export const PricingSection = memo(function PricingSection({
             return (
               <div
                 key={offer.id}
-                dir={isAr ? 'rtl' : 'ltr'}
                 role="button"
                 tabIndex={0}
                 onClick={() => setSelectedOfferId(offer.id)}
@@ -97,16 +98,16 @@ export const PricingSection = memo(function PricingSection({
                     setSelectedOfferId(offer.id);
                   }
                 }}
-                className={`relative w-[206px] shrink-0 snap-center rounded-[22px] p-2.5 flex flex-col justify-between transition-transform duration-150 cursor-pointer select-none ${
+                className={`relative w-[232px] shrink-0 snap-center rounded-[22px] p-3 flex flex-col justify-between transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer select-none ${
                   isSelected
-                    ? 'border-2 border-[#E03D82] bg-gradient-to-b from-[#FFF6FA] via-[#FFEBF3] to-[#FAD3E4] shadow-sm scale-[1.02]'
-                    : 'border border-[#F2DCE5] bg-white shadow-xs hover:border-[#E7B6CB]'
+                    ? 'border-2 border-[#C63872] bg-[#FFF8FB] shadow-[0_8px_22px_-12px_rgba(198,56,114,0.22)]'
+                    : 'border border-[#F0DCE5] bg-white shadow-2xs hover:border-[#D99AB4]'
                 }`}
               >
                 <span
-                  className={`absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9.5px] font-semibold whitespace-nowrap z-10 ${
+                  className={`absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10.5px] font-semibold whitespace-nowrap z-10 ${
                     isSelected
-                      ? 'bg-gradient-to-r from-[#EE4F8F] to-[#C62B6C] text-white'
+                      ? 'bg-[#C63872] text-white'
                       : 'bg-[#FCE8F0] text-[#B83B6E] border border-[#F3C5D8]'
                   }`}
                 >
@@ -114,14 +115,14 @@ export const PricingSection = memo(function PricingSection({
                 </span>
 
                 <div>
-                  <div className="relative h-[88px] w-full rounded-[14px] overflow-hidden border border-[#F4DEE7]">
+                  <div className="relative h-[104px] w-full rounded-[14px] overflow-hidden border border-[#F2DFE8] mt-1">
                     <Image
                       src={photo}
                       alt={offer.title[lang]}
                       fill
-                      loading="eager"
-                      quality={76}
-                      sizes="206px"
+                      loading="lazy"
+                      quality={80}
+                      sizes="232px"
                       decoding="async"
                       referrerPolicy="no-referrer"
                       className="object-cover"
@@ -129,39 +130,39 @@ export const PricingSection = memo(function PricingSection({
                   </div>
 
                   <div className="mt-2.5 text-center">
-                    <h3 className="text-[12.5px] font-bold text-[#2D1B22] leading-snug">
+                    <h3 className="text-[13.5px] font-bold text-[#2D1B22] leading-snug">
                       {offer.title[lang]}
                     </h3>
-                    <div className="mt-1 flex items-baseline justify-center gap-1.5">
+                    <div className="mt-1.5 flex items-baseline justify-center gap-2">
                       <span
-                        className={`text-[18px] font-extrabold leading-none tabular-nums ${
-                          isSelected ? 'text-[#C62B6C]' : 'text-[#2D1B22]'
+                        className={`text-[19px] font-extrabold leading-none tabular-nums ${
+                          isSelected ? 'text-[#C63872]' : 'text-[#2D1B22]'
                         }`}
                       >
                         {offer.offerPrice[lang]}
                       </span>
-                      <span className="text-[10.5px] font-medium text-[#8F7680] line-through tabular-nums">
+                      <span className="text-[11.5px] font-medium text-[#846B75] line-through tabular-nums">
                         {offer.originalPrice[lang]}
                       </span>
                     </div>
-                    <p className="mt-1 text-[9.5px] font-medium text-[#7A3D56] tabular-nums">
+                    <p className="mt-1 text-[10.5px] font-medium text-[#7A3D56] tabular-nums">
                       {offer.installmentNote[lang]}
                     </p>
                   </div>
 
                   <div
-                    className={`mt-2 pt-2 border-t border-[#F3DDE6] space-y-1 text-[10px] text-[#4E3741] ${
+                    className={`mt-2.5 pt-2.5 border-t border-[#F3DDE6] space-y-1.5 text-[11px] text-[#4E3741] ${
                       isAr ? 'text-right' : 'text-left'
                     }`}
                   >
-                    <div className="flex items-center gap-1 font-semibold text-[#2D1B22]">
-                      <Clock className="w-3 h-3 text-[#C84E7D] shrink-0" />
+                    <div className="flex items-center gap-1.5 font-semibold text-[#2D1B22]">
+                      <Clock className="w-3.5 h-3.5 text-[#C63872] shrink-0" />
                       <span>{offer.duration[lang]}</span>
                     </div>
                     {offer.includes[lang].map((inc) => (
-                      <div key={inc} className="flex items-start gap-1">
-                        <Check className="w-3 h-3 text-[#C84E7D] shrink-0 mt-0.5" />
-                        <span className="leading-[1.35]">{inc}</span>
+                      <div key={inc} className="flex items-start gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-[#C63872] shrink-0 mt-0.5" />
+                        <span className="leading-[1.4]">{inc}</span>
                       </div>
                     ))}
                   </div>
@@ -174,10 +175,10 @@ export const PricingSection = memo(function PricingSection({
                     setSelectedOfferId(offer.id);
                     onBookAppointment(offer.serviceId, offer.title[lang]);
                   }}
-                  className={`mt-3 w-full min-h-[36px] rounded-full text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`mt-3.5 w-full min-h-[40px] rounded-full text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                     isSelected
-                      ? 'bg-gradient-to-r from-[#EE4F8F] to-[#C62B6C] text-white'
-                      : 'bg-[#FDF6F9] border border-[#E7C6D4] text-[#2D1B22] hover:bg-[#FCEBF1]'
+                      ? 'bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white shadow-xs'
+                      : 'bg-[#FDF6F9] border border-[#E7CBD7] text-[#2D1B22] hover:bg-[#FCEBF1]'
                   }`}
                 >
                   {isAr ? 'احجزي العرض الآن' : 'Book This Offer'}
@@ -188,8 +189,8 @@ export const PricingSection = memo(function PricingSection({
         </div>
       </div>
 
-      <div className="px-4 mt-1 flex items-center justify-center gap-1.5 text-[10.5px] font-medium text-[#6C525C]">
-        <ShieldCheck className="w-3.5 h-3.5 text-[#C63872] shrink-0" />
+      <div className="px-4 mt-1 flex items-center justify-center gap-1.5 text-[11.5px] font-medium text-[#5C4750]">
+        <ShieldCheck className="w-4 h-4 text-[#C63872] shrink-0" />
         <span>
           {isAr
             ? 'تشمل العروض فتح العبوات أمامكِ والمتابعة الطبية بعد الجلسة'

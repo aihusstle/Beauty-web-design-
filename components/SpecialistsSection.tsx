@@ -50,17 +50,17 @@ export const SpecialistsSection = memo(function SpecialistsSection({
           <h2 className="font-serif text-[22px] font-bold text-[#2D1B22]">
             {isAr ? (
               <>
-                استشاريو <span className="italic text-[#C84E7D]">عيادات ريفيل</span>
+                استشاريو <span className="text-[#C63872]">عيادات ريفيل</span>
               </>
             ) : (
               <>
-                Meet Our <span className="italic text-[#C84E7D]">Consultants</span>
+                Meet Our <span className="italic text-[#C63872]">Consultants</span>
               </>
             )}
           </h2>
           <span className="h-[1px] w-7 bg-[#DFC3CF]" aria-hidden="true" />
         </div>
-        <p className="mt-1 text-[12px] font-medium text-[#4E3741]">
+        <p className="mt-1 text-[12.5px] font-medium text-[#4E3741]">
           {isAr
             ? 'نخبة من أطباء الجلدية والليزر الحاصلين على البورد الأمريكي والكندي'
             : 'US & Canadian board-certified dermatologists and aesthetic specialists'}
@@ -83,25 +83,25 @@ export const SpecialistsSection = memo(function SpecialistsSection({
                   handleOpenDoctor(doc);
                 }
               }}
-              className={`rounded-[22px] p-3.5 bg-white cursor-pointer select-none group active:scale-[0.99] transition-[border-color,box-shadow] duration-150 ${
+              className={`rounded-[22px] p-3.5 cursor-pointer select-none group active:scale-[0.99] transition-[border-color,background-color,box-shadow] duration-150 ${
                 isHighlighted
-                  ? 'border-2 border-[#E03D82] shadow-[0_4px_14px_rgba(224,61,130,0.22)] ring-1 ring-[#FAD3E4]/80'
-                  : 'border border-[#F2D5E1] shadow-2xs hover:border-[#E86699]'
+                  ? 'bg-[#FFFAFC] border border-[#C63872]/60 shadow-[0_8px_22px_-12px_rgba(198,56,114,0.22)]'
+                  : 'bg-white border border-[#F0DCE5] shadow-2xs hover:border-[#D99AB4]'
               } ${isAr ? 'text-right' : 'text-left'}`}
             >
               <div className="flex items-start gap-3">
                 <div
-                  className={`relative w-16 h-16 rounded-2xl overflow-hidden border-2 shrink-0 transition-transform duration-150 group-hover:scale-[1.03] ${
+                  className={`relative w-16 h-16 rounded-2xl overflow-hidden border shrink-0 transition-transform duration-150 group-hover:scale-[1.02] ${
                     isHighlighted
-                      ? 'border-[#E03D82] shadow-[0_0_14px_rgba(224,61,130,0.38)]'
-                      : 'border-[#F5DCE6] group-hover:border-[#E86699]'
+                      ? 'border-[#C63872]/60'
+                      : 'border-[#F2D5E1]'
                   }`}
                 >
                   <Image
                     src={photo}
                     alt={doc.name[lang]}
                     fill
-                    loading="eager"
+                    loading="lazy"
                     quality={80}
                     sizes="72px"
                     referrerPolicy="no-referrer"
@@ -110,45 +110,45 @@ export const SpecialistsSection = memo(function SpecialistsSection({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-serif text-[17px] font-bold text-[#2D1B22] group-hover:text-[#C63872] transition-colors truncate">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <h3 className="font-serif text-[17.5px] font-bold text-[#2D1B22] group-hover:text-[#C63872] transition-colors leading-snug">
                       {doc.name[lang]}
                     </h3>
                     <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 transition-colors ${
+                      className={`text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 transition-colors ${
                         isHighlighted
-                          ? 'text-[#C62B6C] bg-white border border-[#E03D82] shadow-[0_0_8px_rgba(224,61,130,0.2)]'
-                          : 'text-[#C63872] bg-[#FCEBF1] border border-[#F6D5E2]'
+                          ? 'text-[#C63872] bg-[#FCEBF1] border border-[#EBC0D2]'
+                          : 'text-[#7A3D56] bg-[#FDF5F8] border border-[#F2DCE6]'
                       }`}
                     >
                       {doc.experience[lang]}
                     </span>
                   </div>
-                  <p className="text-[11.5px] font-semibold text-[#4E3741] mt-0.5">
+                  <p className="text-[12px] font-semibold text-[#4E3741] mt-0.5 leading-snug">
                     {doc.role[lang]}
                   </p>
-                  <div className="mt-1 flex items-start gap-1 text-[10.5px] text-[#7A3D56]">
+                  <div className="mt-1 flex items-start gap-1 text-[11.5px] text-[#7A3D56]">
                     <Award className="w-3.5 h-3.5 text-[#C94B7C] shrink-0 mt-0.5" />
-                    <span>{doc.credentials[lang]}</span>
+                    <span className="leading-snug">{doc.credentials[lang]}</span>
                   </div>
                 </div>
               </div>
 
-              <p className="mt-2.5 text-[11.5px] leading-[1.55] text-[#4E3741]">
+              <p className="mt-2.5 text-[12px] leading-[1.6] text-[#4E3741]">
                 {doc.bio[lang]}
               </p>
 
-              <div className="mt-2.5 pt-2.5 border-t border-[#F4DCE6] grid grid-cols-2 gap-1.5 text-[10.5px] text-[#3E2831]">
+              <div className="mt-2.5 pt-2.5 border-t border-[#F4DCE6] grid grid-cols-2 gap-1.5 text-[11px] text-[#3E2831]">
                 {doc.proceduresFocus[lang].map((focus) => (
                   <div key={focus} className="flex items-start gap-1">
-                    <Check className="w-3 h-3 text-[#C84E7D] shrink-0 mt-0.5" />
-                    <span className="leading-tight">{focus}</span>
+                    <Check className="w-3.5 h-3.5 text-[#C84E7D] shrink-0 mt-0.5" />
+                    <span className="leading-snug">{focus}</span>
                   </div>
                 ))}
               </div>
 
               <div className="mt-3 pt-2.5 border-t border-[#F4DCE6] flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -159,10 +159,10 @@ export const SpecialistsSection = memo(function SpecialistsSection({
                         isAr ? `أرغب في الحجز مع ${doc.name.ar}` : `Booking with ${doc.name.en}`
                       );
                     }}
-                    className="min-h-[34px] px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[11px] font-semibold inline-flex items-center gap-1 shadow-xs cursor-pointer whitespace-nowrap"
+                    className="min-h-[38px] px-4 py-1.5 rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 shadow-xs cursor-pointer whitespace-nowrap"
                   >
                     <span>{isAr ? 'احجزي مع الطبيب' : 'Book Doctor'}</span>
-                    <ArrowActionIcon className="w-3 h-3" />
+                    <ArrowActionIcon className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
@@ -170,7 +170,7 @@ export const SpecialistsSection = memo(function SpecialistsSection({
                       e.stopPropagation();
                       handleOpenDoctor(doc);
                     }}
-                    className="min-h-[34px] px-3 py-1.5 rounded-full bg-white border border-[#ECCAD8] text-[#2D1B22] text-[10.5px] font-semibold cursor-pointer whitespace-nowrap"
+                    className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white border border-[#E7CBD7] text-[#2D1B22] text-[11.5px] font-semibold cursor-pointer whitespace-nowrap"
                   >
                     {isAr ? 'السيرة الكاملة' : 'Full Bio'}
                   </button>
@@ -184,9 +184,9 @@ export const SpecialistsSection = memo(function SpecialistsSection({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="min-h-[32px] px-2.5 rounded-full bg-white border border-[#F0D4E0] text-[10.5px] font-semibold text-[#2D1B22] inline-flex items-center gap-1"
+                        className="min-h-[36px] px-3 rounded-full bg-white border border-[#EED2DE] text-[11px] font-semibold text-[#2D1B22] inline-flex items-center gap-1"
                       >
-                        <Video className="w-3 h-3 text-[#C63872]" />
+                        <Video className="w-3.5 h-3.5 text-[#C63872]" />
                         <span dir="ltr">{doc.tiktokHandle}</span>
                       </a>
                     )}
@@ -197,9 +197,9 @@ export const SpecialistsSection = memo(function SpecialistsSection({
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
                         aria-label={`Instagram ${doc.name[lang]}`}
-                        className="w-8 h-8 rounded-full bg-white border border-[#F0D4E0] flex items-center justify-center text-[#C63872]"
+                        className="w-9 h-9 rounded-full bg-white border border-[#EED2DE] flex items-center justify-center text-[#C63872]"
                       >
-                        <Instagram className="w-3.5 h-3.5" />
+                        <Instagram className="w-4 h-4" />
                       </a>
                     )}
                   </div>
@@ -210,7 +210,7 @@ export const SpecialistsSection = memo(function SpecialistsSection({
         })}
       </div>
 
-      {/* Zero-Lag Luminous Glow Doctor Profile Modal */}
+      {/* Clean Editorial Doctor Profile Modal */}
       {selectedSpecialist && (
         <div
           className="fixed inset-0 z-50 bg-[#2D1B22]/45 flex justify-center items-center p-4"
@@ -219,7 +219,7 @@ export const SpecialistsSection = memo(function SpecialistsSection({
           <div
             dir={isAr ? 'rtl' : 'ltr'}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[390px] bg-white rounded-[26px] overflow-hidden border-2 border-[#E86699] shadow-[0_12px_28px_-4px_rgba(224,61,130,0.32)] ring-1 ring-[#FAD3E4]/80 max-h-[90dvh] overflow-y-auto animate-pop-in ${
+            className={`w-full max-w-[392px] bg-white rounded-[26px] overflow-hidden border border-[#F0DCE5] shadow-2xl max-h-[90dvh] overflow-y-auto animate-pop-in ${
               isAr ? 'text-right' : 'text-left'
             }`}
           >
@@ -280,7 +280,11 @@ export const SpecialistsSection = memo(function SpecialistsSection({
                 {selectedSpecialist.bio[lang]}
               </p>
 
-              <blockquote className="mt-3 rounded-2xl bg-[#FCEBF1]/60 border border-[#F5D6E3] p-3 text-[11.5px] italic text-[#2D1B22]">
+              <blockquote
+                className={`mt-3 rounded-2xl bg-[#FCEBF1]/60 border border-[#F2DCE6] p-3 text-[12px] text-[#2D1B22] leading-relaxed ${
+                  isAr ? '' : 'italic'
+                }`}
+              >
                 {selectedSpecialist.approachQuote[lang]}
               </blockquote>
 

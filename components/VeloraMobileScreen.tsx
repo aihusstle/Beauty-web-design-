@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Award,
+  Camera,
   Check,
   Clock,
   Copy,
@@ -16,7 +17,6 @@ import {
   Languages,
   Menu,
   Phone,
-  Play,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -26,9 +26,10 @@ import {
 } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import revealClinicLogo from '@/src/assets/images/reveal_clinic_logo_1797591189135.jpg';
-import revealHeroUltraCinema from '@/src/assets/images/reveal_hero_ultracinema_1797600156473.jpg';
+import revealHeroBeauty from '@/src/assets/images/reveal_hero_cutout.png';
 import revealDecorHero from '@/src/assets/images/reveal_luxury_decor_hero_1797590002418.jpg';
 import revealTreatmentSuite from '@/src/assets/images/reveal_treatment_suite_1797590003136.jpg';
+import revealClinicLounge from '@/src/assets/images/reveal_clinic_lounge_1797589220254.jpg';
 import {
   buildWhatsAppUrl,
   CLINIC_LINKTREE_URL,
@@ -78,205 +79,219 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
 
   return (
     <>
-      {/* ================= STICKY HEADER ================= */}
-      <header className="sticky top-0 z-30 flex items-center justify-between px-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 bg-white border-b border-[#F2E2E9]">
+      {/* ================= SCROLLING HEADER (MOVES WITH PAGE) ================= */}
+      <header className="relative z-30 flex items-center justify-between gap-1.5 px-3 pt-[max(0.7rem,env(safe-area-inset-top))] pb-2.5 bg-white border-b border-[#F2E2E9]">
         <a
           href="#hero"
-          className="flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83B73] rounded-lg py-0.5"
+          className="flex-1 flex items-center gap-2 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83B73] rounded-lg py-0.5"
         >
-          <span className="relative w-8 h-8 rounded-full bg-white border border-[#F5D6E3] overflow-hidden shrink-0 shadow-xs">
+          <span className="relative w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 rounded-full bg-white border border-[#F2D5E1] overflow-hidden shrink-0 shadow-xs">
             <Image
               src={revealClinicLogo}
               alt={clinic.brandName}
               fill
               priority
-              sizes="32px"
+              sizes="36px"
               referrerPolicy="no-referrer"
               className="object-cover"
             />
           </span>
-          <span className={`flex flex-col leading-none ${isRtl ? 'text-right' : 'text-left'}`}>
-            <span className="font-serif text-[17px] font-bold text-[#2D1B22] whitespace-nowrap">
+          <span className={`flex flex-col leading-tight min-w-0 ${isRtl ? 'text-right' : 'text-left'}`}>
+            <span
+              className={`font-serif font-bold text-[#2D1B22] truncate ${
+                isRtl ? 'text-[16.5px]' : 'text-[15px] tracking-[-0.01em]'
+              }`}
+            >
               {clinic.brandName}
             </span>
-            <span className="text-[9.5px] font-medium tracking-[0.02em] text-[#5C4750] mt-0.5">
+            <span className="text-[10px] font-medium text-[#5C4750] truncate">
               {clinic.brandSub}
             </span>
           </span>
         </a>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={onToggleLang}
             aria-label={isRtl ? 'Switch to English' : 'التبديل إلى العربية'}
-            className="min-h-[34px] px-2.5 py-1 rounded-full bg-[#FDF0F5] border border-[#F0D4E0] hover:border-[#C63872] text-[#7A3D56] hover:text-[#2D1B22] text-[10.5px] font-bold inline-flex items-center gap-1 active:scale-95 transition-transform cursor-pointer"
+            className="min-h-[36px] px-2 rounded-full bg-[#FDF0F5] border border-[#EED2DE] hover:border-[#C63872] text-[#7A3D56] hover:text-[#2D1B22] text-[10.5px] font-bold inline-flex items-center gap-1 active:scale-95 transition-transform cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Languages className="w-3.5 h-3.5 text-[#C63872]" />
+            <Languages className="w-3.5 h-3.5 text-[#C63872] shrink-0" />
             <span>{isRtl ? 'EN' : 'عربي'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => onOpenBooking()}
-            className="min-h-[34px] px-3 py-1.5 rounded-full bg-gradient-to-r from-[#E45B90] to-[#C83B73] text-white text-[11px] font-semibold inline-flex items-center gap-1 shadow-xs hover:brightness-105 active:scale-[0.97] transition-transform whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[36px] px-3 rounded-full bg-gradient-to-r from-[#E45B90] to-[#C83B73] text-white text-[11px] font-semibold inline-flex items-center gap-1 shadow-xs hover:brightness-105 active:scale-[0.97] transition-transform whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span>{isRtl ? 'احجزي موعدك' : 'Book Now'}</span>
-            <DirArrow className="w-3 h-3" />
+            <span>{isRtl ? 'احجزي' : 'Book'}</span>
+            <DirArrow className="w-3.5 h-3.5 shrink-0" />
           </button>
 
           <button
             type="button"
             onClick={onOpenMenu}
             aria-label={isRtl ? 'فتح القائمة' : 'Open menu'}
-            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-[#2D1B22] hover:bg-[#FDF0F5] active:scale-95 transition-transform cursor-pointer"
+            className="w-9 h-9 flex items-center justify-center rounded-full text-[#2D1B22] hover:bg-[#FDF0F5] active:scale-95 transition-transform cursor-pointer shrink-0"
           >
             <Menu className="w-5 h-5 stroke-[2]" />
           </button>
         </div>
       </header>
 
-      {/* ================= LARGE FLOATING ULTRA-CINEMATIC HERO (ZERO FRAME) ================= */}
+      {/* ================= EDITORIAL HERO MATCHING TEMPLATE (LARGE 3D CUTOUT + BIGGER TYPE) ================= */}
       <section
         id="hero"
-        className="relative bg-gradient-to-b from-white via-[#FFFDFE] to-[#FDF2F7] overflow-hidden pt-2 pb-4"
+        className="relative bg-white overflow-x-clip"
       >
-        {/* Full-Height Large Unframed Portrait Floating Seamlessly via mix-blend-multiply */}
         <div
-          className={`pointer-events-none absolute top-0 ${
-            isRtl ? 'left-0' : 'right-0'
-          } w-[68%] h-[326px] z-0`}
+          className="relative min-h-[374px] flex items-center overflow-hidden"
+          style={{
+            background: isRtl
+              ? 'radial-gradient(280px 260px at 18% 48%, rgba(252,232,240,0.82) 0%, rgba(255,255,255,1) 72%)'
+              : 'radial-gradient(280px 260px at 82% 48%, rgba(252,232,240,0.82) 0%, rgba(255,255,255,1) 72%)',
+          }}
         >
-          <Image
-            src={revealHeroUltraCinema}
-            alt={
-              isRtl
-                ? 'إطلالة سينمائية فاخرة لبشرة مشرقة مع بتلات الورد في عيادات ريفيل الرياض'
-                : 'Ultra-cinematic glowing skin & rose petal beauty editorial at Reveal Clinics'
-            }
-            fill
-            priority
-            quality={88}
-            sizes="(max-width: 480px) 300px, 310px"
-            referrerPolicy="no-referrer"
-            className={`object-cover object-[22%_8%] mix-blend-multiply ${
-              isRtl ? '' : '-scale-x-100'
+          {/* Large Radiant Cutout Portrait — pure white merges seamlessly into blush halo via mix-blend-multiply */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-1 bottom-0 ${
+              isRtl ? '-left-8' : '-right-8'
+            } w-[65%] z-0`}
+          >
+            <Image
+              src={revealHeroBeauty}
+              alt={
+                isRtl
+                  ? 'إطلالة فاخرة لبشرة مشرقة وابتسامة طبيعية في عيادات ريفيل الرياض'
+                  : 'Radiant glowing skin portrait at Reveal Clinics Riyadh'
+              }
+              fill
+              priority
+              quality={90}
+              sizes="300px"
+              referrerPolicy="no-referrer"
+              className={`object-cover object-[42%_12%] ${
+                isRtl ? '-scale-x-100' : ''
+              }`}
+            />
+          </div>
+
+          {/* Enlarged Editorial Typography — crisp contrast on clean white side */}
+          <div
+            className={`relative z-10 w-[56%] max-w-[238px] pt-6 pb-14 flex flex-col justify-center ${
+              isRtl ? 'pr-4 pl-0 text-right' : 'pl-4 pr-0 text-left'
             }`}
-          />
+          >
+            <div className="inline-flex items-center self-start gap-1.5 px-3 py-1 rounded-full bg-[#FCECF2] text-[#B83B6E] text-[11px] font-semibold mb-3 whitespace-nowrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E0538A] shrink-0" aria-hidden="true" />
+              <span>
+                {isRtl ? 'مرخصة وزارة الصحة · النفل' : 'MOH Licensed · An Nafal'}
+              </span>
+            </div>
+
+            <h1
+              className={`font-serif font-bold text-[#2D1B22] ${
+                isRtl ? 'text-[31px] leading-[1.22]' : 'text-[30px] leading-[1.12]'
+              }`}
+            >
+              {isRtl ? (
+                <>
+                  نكشف جمالكِ
+                  <br />
+                  بأحدث{' '}
+                  <span className="text-[#C63872]">تقنيات الطب</span>
+                </>
+              ) : (
+                <>
+                  Reveal Your
+                  <br />
+                  <span className="italic text-[#C63872]">Natural Beauty</span>
+                </>
+              )}
+            </h1>
+
+            <p className="mt-3 text-[13.5px] leading-[1.58] font-medium text-[#3E2831]">
+              {isRtl
+                ? 'استشاريو جلدية وتجميل بالبورد الأمريكي والكندي لنتائج طبيعية وآمنة.'
+                : 'Board-certified dermatologists for fresher, healthier, natural radiance.'}
+            </p>
+
+            <div className="mt-5 flex flex-col items-start gap-2.5">
+              <button
+                type="button"
+                onClick={() => onOpenBooking()}
+                className="min-h-[44px] px-5.5 py-2.5 rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:brightness-105 active:scale-[0.98] transition-transform whitespace-nowrap cursor-pointer"
+              >
+                <span>{isRtl ? 'احجزي استشارتكِ' : 'Book Appointment'}</span>
+                <DirArrow className="w-4 h-4 shrink-0" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenVideo}
+                className="min-h-[38px] inline-flex items-center gap-2 text-[12.5px] font-semibold text-[#2D1B22] hover:text-[#C63872] transition-colors cursor-pointer"
+              >
+                <span className="w-7.5 h-7.5 rounded-full bg-white border border-[#F0D4E0] shadow-xs flex items-center justify-center shrink-0">
+                  <Camera className="w-3.5 h-3.5 text-[#C63872]" />
+                </span>
+                <span className="whitespace-nowrap">
+                  {isRtl ? 'صور العيادة' : 'Clinic Photos'}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Gentle bottom blush kiss right under the facts card */}
           <div
             aria-hidden="true"
-            className={`absolute inset-y-0 ${
-              isRtl ? 'right-0 bg-gradient-to-l' : 'left-0 bg-gradient-to-r'
-            } w-16 from-white via-white/75 to-transparent`}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#FDF2F7] via-[#FDF2F7]/65 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#FDF2F7] via-[#FDF2F7]/55 to-transparent z-[2]"
           />
         </div>
 
-        {/* Subtle Silky Waves After Hero Portrait */}
+        {/* Subtle Silky Waves Along Bottom Edge */}
         <HeroFluidWaves />
 
-        <div
-          className={`relative z-10 max-w-[208px] px-4 pt-3 pb-7 min-h-[282px] flex flex-col justify-center ${
-            isRtl ? 'text-right' : 'text-left mr-auto'
-          }`}
-        >
-          <div className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#7A3D56] mb-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#D14F82] shrink-0" />
-            <span>
-              {isRtl ? 'مرخصة من وزارة الصحة · النفل' : 'MOH Licensed · An Nafal'}
-            </span>
-          </div>
-
-          <h1 className="font-serif text-[25px] leading-[1.16] font-bold text-[#2D1B22]">
-            {isRtl ? (
-              <>
-                نكشف جمالكِ
-                <br />
-                بأحدث{' '}
-                <span className="italic font-bold text-[#C84E7D] text-[27px] leading-none">
-                  تقنيات الطب
-                </span>
-              </>
-            ) : (
-              <>
-                Reveal Your{' '}
-                <span className="italic font-bold text-[#C84E7D] text-[27px] leading-none">
-                  Natural Beauty
-                </span>
-              </>
-            )}
-          </h1>
-
-          <p className="mt-2 text-[11.5px] leading-[1.55] font-medium text-[#3E2831] max-w-[186px]">
-            {isRtl
-              ? 'استشاريو جلدية وتجميل بالبورد الأمريكي والكندي لنتائج طبيعية وآمنة.'
-              : 'US & Canadian board-certified dermatologists for radiant natural results.'}
-          </p>
-
-          <div className="mt-3.5 flex flex-col items-start gap-2">
-            <button
-              type="button"
-              onClick={() => onOpenBooking()}
-              className="min-h-[38px] px-4 py-1.5 rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[11.5px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:brightness-105 active:scale-[0.98] transition-transform whitespace-nowrap cursor-pointer"
-            >
-              <span>{isRtl ? 'احجزي استشارتكِ' : 'Book Appointment'}</span>
-              <DirArrow className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenVideo}
-              className="min-h-[32px] inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2D1B22] hover:text-[#C63872] cursor-pointer"
-            >
-              <span className="w-6 h-6 rounded-full bg-white border border-[#F2D5E1] shadow-2xs flex items-center justify-center shrink-0">
-                <Play className="w-2.5 h-2.5 fill-[#2D1B22] text-[#2D1B22]" />
-              </span>
-              <span>{isRtl ? 'جولة في الديكور' : 'Clinic Tour'}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Floating White Verified Clinic Facts Card Overlapping Lower Portrait Edge */}
-        <div className="relative z-20 -mt-5 px-4">
+        {/* Floating White Verified Clinic Facts Card */}
+        <div className="relative z-20 -mt-5 px-4 pb-4 bg-gradient-to-b from-transparent via-[#FDF2F7] to-[#FDF2F7]">
           <div
-            className={`bg-white rounded-[16px] shadow-[0_10px_28px_-10px_rgba(190,60,110,0.2)] border border-[#F4E0E8] px-2 py-2.5 grid grid-cols-3 divide-x ${
+            className={`bg-white rounded-[18px] shadow-[0_8px_24px_-12px_rgba(45,27,34,0.16)] border border-[#F0DCE5] px-2.5 py-3 grid grid-cols-3 divide-x ${
               isRtl ? 'divide-x-reverse' : ''
             } divide-[#EFE0E7]`}
           >
-            <div className="flex items-center justify-center gap-1.5 px-1">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 px-1 text-center sm:text-start">
               <Gem className="w-4 h-4 text-[#C94B7C] stroke-[1.7] shrink-0" />
               <div className="leading-tight">
-                <div className="text-[13.5px] font-bold text-[#2D1B22] tabular-nums" dir="ltr">
+                <div className="text-[14.5px] font-bold text-[#2D1B22] tabular-nums" dir="ltr">
                   5+
                 </div>
-                <div className="text-[9.5px] font-medium leading-[1.2] text-[#4E3741]">
+                <div className="text-[10.5px] font-medium leading-[1.25] text-[#4E3741]">
                   {isRtl ? 'أجهزة FDA' : 'FDA Devices'}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-center gap-1.5 px-1">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 px-1 text-center sm:text-start">
               <Award className="w-4 h-4 text-[#C94B7C] stroke-[1.7] shrink-0" />
               <div className="leading-tight">
-                <div className="text-[12.5px] font-bold text-[#2D1B22]" dir="ltr">
+                <div className="text-[13.5px] font-bold text-[#2D1B22]" dir="ltr">
                   US &amp; CA
                 </div>
-                <div className="text-[9.5px] font-medium leading-[1.2] text-[#4E3741]">
+                <div className="text-[10.5px] font-medium leading-[1.25] text-[#4E3741]">
                   {isRtl ? 'بورد استشاري' : 'Board Certified'}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-center gap-1.5 px-1">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 px-1 text-center sm:text-start">
               <Star className="w-4 h-4 text-[#C94B7C] stroke-[1.7] shrink-0" />
               <div className="leading-tight">
-                <div className="text-[13.5px] font-bold text-[#2D1B22] tabular-nums" dir="ltr">
+                <div className="text-[14.5px] font-bold text-[#2D1B22] tabular-nums" dir="ltr">
                   4.7/5
                 </div>
-                <div className="text-[9.5px] font-medium leading-[1.2] text-[#4E3741]">
+                <div className="text-[10.5px] font-medium leading-[1.25] text-[#4E3741]">
                   {isRtl ? 'تقييم جوجل' : 'Google Rating'}
                 </div>
               </div>
@@ -295,14 +310,14 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
             </h2>
             <span className="h-[1px] w-7 bg-[#E7D3DC]" aria-hidden="true" />
           </div>
-          <p className="mt-0.5 text-[12px] font-medium text-[#4E3741]">
+          <p className="mt-1 text-[12.5px] font-medium text-[#4E3741]">
             {isRtl
               ? 'اضغطي على أي إجراء لمعرفة تفاصيل التخدير وفترة النقاهة والأسعار'
               : 'Tap any treatment for numbing protocol, recovery time & pricing'}
           </p>
         </div>
 
-        <div className="mt-3.5 space-y-2.5">
+        <div className="mt-4 space-y-2.5">
           {SERVICES.map((service) => {
             const IconComponent = service.icon;
             return (
@@ -310,37 +325,37 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
                 key={service.id}
                 type="button"
                 onClick={() => onSelectService(service)}
-                className={`w-full rounded-[20px] bg-white hover:bg-[#FFFBFD] border border-[#F2DCE6] shadow-2xs p-2.5 ${
+                className={`w-full rounded-[20px] bg-white hover:bg-[#FFFBFD] border border-[#F0DCE5] shadow-2xs p-3 ${
                   isRtl ? 'pl-3.5 text-right' : 'pr-3.5 text-left'
                 } flex items-center justify-between active:scale-[0.99] transition-transform cursor-pointer`}
               >
-                <span className="flex items-start gap-2.5 min-w-0">
+                <span className="flex items-start gap-3 min-w-0">
                   <span className="w-10 h-10 rounded-full bg-[#FCEBF1] border border-[#F6D5E2] flex items-center justify-center shrink-0 mt-0.5">
                     <IconComponent className="w-4.5 h-4.5 text-[#B84370] stroke-[1.7]" />
                   </span>
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="text-[13px] font-bold text-[#2D1B22] leading-snug">
+                      <span className="text-[13.5px] font-bold text-[#2D1B22] leading-snug">
                         {service.title[lang]}
                       </span>
-                      <span className="text-[10.5px] font-bold text-[#C63872] tabular-nums">
+                      <span className="text-[12px] font-bold text-[#C63872] tabular-nums">
                         {service.price[lang]}
                       </span>
                     </span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] font-medium text-[#5C4750]">
+                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] font-medium text-[#5C4750]">
                       <span className="inline-flex items-center gap-1 tabular-nums">
-                        <Clock className="w-3 h-3 text-[#C94B7C]" />
+                        <Clock className="w-3.5 h-3.5 text-[#C94B7C]" />
                         {service.duration[lang]}
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Activity className="w-3 h-3 text-[#C94B7C]" />
+                        <Activity className="w-3.5 h-3.5 text-[#C94B7C]" />
                         {service.painLevel[lang]}
                       </span>
                     </span>
                   </span>
                 </span>
                 <DirArrow
-                  className={`w-4 h-4 text-[#2D1B22] shrink-0 ${isRtl ? 'mr-2' : 'ml-2'}`}
+                  className={`w-4 h-4 text-[#7A3D56] shrink-0 ${isRtl ? 'mr-2' : 'ml-2'}`}
                 />
               </button>
             );
@@ -365,7 +380,7 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
                   : 'Reveal Clinics reception lobby in An Nafal, Riyadh'
               }
               fill
-              loading="eager"
+              loading="lazy"
               quality={78}
               sizes="200px"
               decoding="async"
@@ -382,7 +397,7 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
                   : 'Private treatment suite at Reveal Clinics Riyadh'
               }
               fill
-              loading="eager"
+              loading="lazy"
               quality={78}
               sizes="200px"
               decoding="async"
@@ -397,42 +412,42 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
             {isRtl ? 'عن عيادات ريفيل · حي النفل، الرياض' : 'About Reveal Clinics · An Nafal'}
           </span>
 
-          <h2 className="mt-1 font-serif text-[23px] leading-[1.2] font-bold text-[#25141B]">
+          <h2 className="mt-1 font-serif text-[23px] leading-[1.25] font-bold text-[#25141B]">
             {isRtl ? (
               <>
                 جمالكِ الطبيعي، أولويتنا{' '}
-                <span className="italic font-bold text-[#C94B7C]">الطبية.</span>
+                <span className="font-bold text-[#C63872]">الطبية.</span>
               </>
             ) : (
               <>
                 Authentic Care, Elevated{' '}
-                <span className="italic font-bold text-[#C94B7C]">Standards.</span>
+                <span className="italic font-bold text-[#C63872]">Standards.</span>
               </>
             )}
           </h2>
 
-          <p className="mt-2 text-[12.5px] leading-[1.65] font-medium text-[#3D2730]">
+          <p className="mt-2 text-[13px] leading-[1.68] font-medium text-[#3D2730]">
             {isRtl
               ? 'صُممت عيادات ريفيل في شمال الرياض ببيئة معمارية دافئة وأجنحة علاجية خاصة تحفظ خصوصيتكِ التامة، حيث تبدأ كل خطة بتشخيص استشاري أمين وأجهزة عالمية معتمدة بعيداً عن الحلول المبالغ فيها.'
               : 'Located in North Riyadh, Reveal Clinics blends architectural serenity with private treatment suites and honest consultant assessments backed by FDA-cleared dermatology platforms.'}
           </p>
 
-          <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-[#4E3741]">
-            <div className="rounded-xl bg-[#FDF7F9] border border-[#F4E1E9] p-2.5">
+          <div className="mt-3.5 grid grid-cols-2 gap-2.5 text-[12px] text-[#4E3741]">
+            <div className="rounded-xl bg-[#FDF7F9] border border-[#F2DFE8] p-3">
               <div className="font-bold text-[#2D1B22]">
                 {isRtl ? 'مواد أصلية ومختومة' : 'Sealed Genuine Vials'}
               </div>
-              <div className="mt-0.5 text-[10px]">
+              <div className="mt-1 text-[11px] leading-[1.45]">
                 {isRtl
                   ? 'تُفتح أمام المراجع بترخيص SFDA وFDA'
                   : 'Unsealed before you · SFDA & FDA cleared'}
               </div>
             </div>
-            <div className="rounded-xl bg-[#FDF7F9] border border-[#F4E1E9] p-2.5">
+            <div className="rounded-xl bg-[#FDF7F9] border border-[#F2DFE8] p-3">
               <div className="font-bold text-[#2D1B22]">
                 {isRtl ? 'خصوصية ومواعيد دقيقة' : 'Private Suites & On-Time'}
               </div>
-              <div className="mt-0.5 text-[10px]">
+              <div className="mt-1 text-[11px] leading-[1.45]">
                 {isRtl
                   ? 'أجنحة نسائية مستقلة واستقبال سريع'
                   : 'Women-only wings with minimal wait'}
@@ -440,8 +455,8 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-[#7A3D56]">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#C63872] shrink-0" />
+          <div className="mt-3.5 flex items-center gap-1.5 text-[11.5px] font-semibold text-[#7A3D56]">
+            <ShieldCheck className="w-4 h-4 text-[#C63872] shrink-0" />
             <span>
               {isRtl
                 ? 'منشأة مرخصة من وزارة الصحة السعودية'
@@ -453,7 +468,7 @@ const HeroAndServicesScreen = memo(function HeroAndServicesScreen({
             <button
               type="button"
               onClick={onOpenAbout}
-              className="min-h-[40px] px-6 py-2 rounded-full bg-gradient-to-r from-[#EA5F94] via-[#DA4780] to-[#C2346C] text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 shadow-xs hover:brightness-105 active:scale-[0.98] transition-transform whitespace-nowrap cursor-pointer"
+              className="min-h-[42px] px-6 py-2 rounded-full bg-gradient-to-r from-[#EA5F94] via-[#DA4780] to-[#C2346C] text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 shadow-xs hover:brightness-105 active:scale-[0.98] transition-transform whitespace-nowrap cursor-pointer"
             >
               <span>{isRtl ? 'اعرفي المزيد عنا' : 'Discover Reveal Standards'}</span>
               <DirArrow className="w-3.5 h-3.5" />
@@ -472,6 +487,7 @@ export default function VeloraMobileScreen() {
   const [bookingInitialServiceId, setBookingInitialServiceId] = useState(SERVICES[0].id);
   const [bookingInitialNotes, setBookingInitialNotes] = useState('');
   const [videoOpen, setVideoOpen] = useState(false);
+  const [tourPhotoIdx, setTourPhotoIdx] = useState(0);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -481,8 +497,39 @@ export default function VeloraMobileScreen() {
   const DirArrow = isRtl ? ArrowLeft : ArrowRight;
   const clinic = CLINIC_TEXT[lang];
 
+  const tourPhotos = [
+    {
+      src: revealDecorHero,
+      labelAr: 'الاستقبال',
+      labelEn: 'Lobby',
+      titleAr: 'بهو الاستقبال الرئيسي · حي النفل',
+      titleEn: 'Main Reception Lobby · An Nafal',
+      descAr: 'تصميم هادئ وإضاءة دافئة تمنحكِ تجربة مريحة منذ لحظة الوصول.',
+      descEn: 'Warm architectural design and calm lighting from the moment you arrive.',
+    },
+    {
+      src: revealTreatmentSuite,
+      labelAr: 'جناح العلاج',
+      labelEn: 'Suite',
+      titleAr: 'أجنحة علاج خاصة ومجهزة بالكامل',
+      titleEn: 'Private Clinical Treatment Suites',
+      descAr: 'خصوصية تامة مع أحدث أجهزة Ultherapy و PicoWay و Fraxel.',
+      descEn: 'Complete privacy equipped with Ultherapy, PicoWay & Fraxel systems.',
+    },
+    {
+      src: revealClinicLounge,
+      labelAr: 'صالة الاستشارات',
+      labelEn: 'Lounge',
+      titleAr: 'صالة الانتظار والاستشارات المنفصلة',
+      titleEn: 'Separate Consultation Lounge',
+      descAr: 'أجنحة نسائية مستقلة والتزام دقيق بموعد الاستشارة دون انتظار طويل.',
+      descEn: 'Dedicated women-only wings and punctual consultation scheduling.',
+    },
+  ];
+
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
 
   const handleCopyShareUrl = async () => {
@@ -773,7 +820,7 @@ export default function VeloraMobileScreen() {
           />
         )}
 
-        {/* 4. Clinic Decor Tour Modal */}
+        {/* 4. Clinic Decor Photo Gallery Modal (honest 3-photo switcher) */}
         {videoOpen && (
           <div
             className="fixed inset-0 z-50 bg-[#2D1B22]/45 flex justify-center items-center p-4"
@@ -781,48 +828,57 @@ export default function VeloraMobileScreen() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className={`w-full max-w-[380px] bg-white rounded-[24px] p-5 shadow-2xl border border-[#F5DCE6] animate-pop-in ${
+              className={`w-full max-w-[392px] bg-white rounded-[24px] p-5 shadow-2xl border border-[#F0DCE5] animate-pop-in ${
                 isRtl ? 'text-right' : 'text-left'
               }`}
             >
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-serif text-[19px] font-semibold text-[#2D1B22]">
-                  {isRtl ? 'جولة في ديكور عيادات ريفيل' : 'Reveal Clinics Interior Tour'}
+                  {isRtl ? 'صور عيادات ريفيل والديكور' : 'Reveal Clinics Photo Gallery'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setVideoOpen(false)}
-                  aria-label={isRtl ? 'إغلاق الجولة' : 'Close tour'}
+                  aria-label={isRtl ? 'إغلاق المعرض' : 'Close gallery'}
                   className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full bg-[#FDF0F5] text-[#2D1B22] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="relative h-[195px] rounded-2xl overflow-hidden border border-[#EED3DE]">
+              <div className="flex items-center gap-1.5 mb-3">
+                {tourPhotos.map((tp, idx) => (
+                  <button
+                    key={tp.labelEn}
+                    type="button"
+                    onClick={() => setTourPhotoIdx(idx)}
+                    className={`flex-1 min-h-[34px] rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                      tourPhotoIdx === idx
+                        ? 'bg-[#C63872] text-white'
+                        : 'bg-[#FDF0F5] text-[#5C4750] hover:text-[#2D1B22]'
+                    }`}
+                  >
+                    {isRtl ? tp.labelAr : tp.labelEn}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative h-[205px] rounded-2xl overflow-hidden border border-[#EED3DE]">
                 <Image
-                  src={revealDecorHero}
-                  alt={
-                    isRtl
-                      ? 'جولة في بهو عيادات ريفيل بحي النفل الرياض'
-                      : 'Reveal Clinics interior in An Nafal, Riyadh'
-                  }
+                  src={tourPhotos[tourPhotoIdx].src}
+                  alt={isRtl ? tourPhotos[tourPhotoIdx].titleAr : tourPhotos[tourPhotoIdx].titleEn}
                   fill
-                  quality={80}
-                  sizes="340px"
+                  quality={82}
+                  sizes="360px"
                   referrerPolicy="no-referrer"
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#2D1B22]/85 via-[#2D1B22]/30 to-transparent flex flex-col justify-end p-4 text-white">
-                  <p className="font-serif text-[17px] font-semibold">
-                    {isRtl
-                      ? 'تصميم هادئ وخصوصية كاملة في حي النفل'
-                      : 'Calm Architecture & Private Suites in An Nafal'}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#2D1B22]/85 via-[#2D1B22]/25 to-transparent flex flex-col justify-end p-4 text-white">
+                  <p className="font-serif text-[17px] font-semibold leading-snug">
+                    {isRtl ? tourPhotos[tourPhotoIdx].titleAr : tourPhotos[tourPhotoIdx].titleEn}
                   </p>
-                  <p className="text-[11.5px] text-white/90 mt-0.5">
-                    {isRtl
-                      ? 'أجنحة علاج خاصة · أجهزة Ultherapy و PicoWay و Fraxel'
-                      : 'Women-only wings · Ultherapy, PicoWay & Fraxel suites'}
+                  <p className="text-[11.5px] text-white/90 mt-0.5 leading-snug">
+                    {isRtl ? tourPhotos[tourPhotoIdx].descAr : tourPhotos[tourPhotoIdx].descEn}
                   </p>
                 </div>
               </div>

@@ -18,10 +18,6 @@ export const HeroFluidWaves = memo(function HeroFluidWaves() {
   );
 });
 
-export const ServicesFluidWaves = memo(function ServicesFluidWaves() {
-  return null;
-});
-
 export const TestimonialsWaveBackdrop = memo(function TestimonialsWaveBackdrop() {
   return (
     <div
@@ -31,43 +27,32 @@ export const TestimonialsWaveBackdrop = memo(function TestimonialsWaveBackdrop()
   );
 });
 
-export const TransformBannerWave = memo(function TransformBannerWave() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 select-none bg-gradient-to-r from-[#FBEAF1] via-[#F8DCE7] to-[#F4C7D9]"
-    />
-  );
-});
-
 export const FooterSilkWaves = memo(function FooterSilkWaves() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 select-none overflow-hidden"
+      className="pointer-events-none absolute inset-0 select-none overflow-hidden bg-[#2B1920]"
     >
-      {/* Top Seamless Blush Match (#FDF6F9) Above Wave */}
-      <div className="h-[34px] w-full bg-[#FDF6F9]" />
-
-      {/* Main Slightly Darker Rose Footer Surface */}
-      <div className="h-[calc(100%-34px)] w-full bg-gradient-to-b from-[#F1C3D8] via-[#F6D7E5] to-[#FBEAF2]" />
-
-      {/* Subtle Wavy Slightly Darker Rose Divider Between Map Card & Footer */}
+      {/* Clean curved transition from the light blush contact section (#FDF6F9) into deep plum */}
       <svg
-        viewBox="0 0 430 38"
+        viewBox="0 0 430 34"
         preserveAspectRatio="none"
-        className="absolute top-0 left-0 w-full h-[38px]"
+        className="absolute -top-[1px] left-0 w-full h-[35px] block"
       >
         <path
-          d="M0,20 C75,6 145,32 225,18 C305,4 365,28 430,14 L430,38 L0,38 Z"
-          fill="#E3A5C2"
-          fillOpacity="0.65"
-        />
-        <path
-          d="M0,24 C85,10 155,34 240,20 C320,7 375,28 430,18 L430,38 L0,38 Z"
-          fill="#F1C3D8"
+          d="M0,0 L430,0 L430,10 Q215,38 0,10 Z"
+          fill="#FDF6F9"
         />
       </svg>
+
+      {/* Zero-cost smooth radial ambient rose highlights inside dark plum */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(320px 180px at 50% 0%, rgba(198,56,114,0.22) 0%, rgba(43,25,32,0) 75%), radial-gradient(240px 150px at 90% 95%, rgba(159,61,102,0.18) 0%, rgba(43,25,32,0) 75%)',
+        }}
+      />
     </div>
   );
 });

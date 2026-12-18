@@ -100,25 +100,14 @@ export const TestimonialsSection = memo(function TestimonialsSection({
 }) {
   const isRtl = lang === 'ar';
   const [testimonialIdx, setTestimonialIdx] = useState(0);
-  const testimonialScrollRef = useRef<HTMLDivElement | null>(null);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const scrollToTestimonial = (idx: number) => {
-    const clamped = (idx + TESTIMONIALS.length) % TESTIMONIALS.length;
-    setTestimonialIdx(clamped);
-    const el = testimonialScrollRef.current;
-    if (el) {
-      el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' });
-    }
+  const stepTestimonial = (delta: number) => {
+    setTestimonialIdx((prev) => (prev + delta + TESTIMONIALS.length) % TESTIMONIALS.length);
   };
 
-  const handleTestimonialScroll = () => {
-    const el = testimonialScrollRef.current;
-    if (!el || el.clientWidth === 0) return;
-    const idx = Math.round(el.scrollLeft / el.clientWidth);
-    if (idx !== testimonialIdx && idx >= 0 && idx < TESTIMONIALS.length) {
-      setTestimonialIdx(idx);
-    }
-  };
+  // Positive X moves slide left-to-right in LTR, right-to-left in RTL
+  const trackOffsetPct = isRtl ? testimonialIdx * 100 : -testimonialIdx * 100;
 
   return (
     <section className="px-3.5 mt-1">
@@ -128,101 +117,118 @@ export const TestimonialsSection = memo(function TestimonialsSection({
         <div className="relative z-10 text-center">
           <div className="flex items-center justify-center gap-2.5">
             <span className="h-[1px] w-6 bg-[#DFC3CF]" aria-hidden="true" />
-            <h2 className="font-serif text-[20px] font-bold text-[#2D1B22]">
+            <h2 className="font-serif text-[20.5px] font-bold text-[#2D1B22]">
               {isRtl ? 'تجارب مراجعي عيادات ريفيل' : 'Verified Riyadh Patient Reviews'}
             </h2>
             <span className="h-[1px] w-6 bg-[#DFC3CF]" aria-hidden="true" />
           </div>
           <p className="mt-0.5 text-[12px] font-medium text-[#4E3741]">
             {isRtl
-              ? 'تقييم خرائط جوجل 4.7 / 5 · اسحبي باليد لقراءة المزيد'
+              ? 'تقييم خرائط جوجل 4.7 / 5 · اسحبي لقراءة المزيد'
               : '4.7 / 5 on Google Maps · Swipe to read real stories'}
           </p>
         </div>
 
-        <div className="relative z-10 mt-3.5 flex items-center gap-1" dir="ltr">
+        <div className="relative z-10 mt-3.5 flex items-center gap-1.5" dir={isRtl ? 'rtl' : 'ltr'}>
           <button
             type="button"
-            onClick={() => scrollToTestimonial(testimonialIdx - 1)}
+            onClick={() => stepTestimonial(-1)}
             aria-label={isRtl ? 'الرأي السابق' : 'Previous review'}
-            className="w-7 h-7 rounded-full bg-white border border-[#F2DCE5] shadow-sm flex items-center justify-center text-[#4E3741] hover:text-[#C63872] active:scale-95 transition-transform shrink-0 cursor-pointer z-20"
+            className="w-9 h-9 rounded-full bg-white border border-[#EED2DE] shadow-sm flex items-center justify-center text-[#4E3741] hover:text-[#C63872] active:scale-95 transition-transform shrink-0 cursor-pointer z-20"
           >
-            <ChevronLeft className="w-4 h-4" />
+            {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
 
           <div
-            ref={testimonialScrollRef}
-            onScroll={handleTestimonialScroll}
-            className="flex-1 flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth touch-auto overscroll-x-contain"
+            onPointerDown={(e) => {
+              swipeStartRef.current = { x: e.clientX, y: e.clientY };
+            }}
+            onPointerUp={(e) => {
+              const start = swipeStartRef.current;
+              swipeStartRef.current = null;
+              if (!start) return;
+              const dx = e.clientX - start.x;
+              const dy = e.clientY - start.y;
+              if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+                const goNext = isRtl ? dx > 0 : dx < 0;
+                stepTestimonial(goNext ? 1 : -1);
+              }
+            }}
+            className="flex-1 overflow-hidden touch-pan-y select-none"
           >
-            {TESTIMONIALS.map((item) => (
-              <div
-                key={item.id}
-                className="w-full shrink-0 snap-center px-1"
-                dir={isRtl ? 'rtl' : 'ltr'}
-              >
-                <div className="bg-white rounded-[18px] shadow-sm border border-[#F8E9EF] p-3 flex items-center gap-3 min-h-[114px]">
-                  <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-[#F5DCE6] shrink-0 bg-[#FDF7F9]">
-                    <Image
-                      src={item.photo}
-                      alt={item.name[lang]}
-                      fill
-                      loading="eager"
-                      quality={75}
-                      sizes="68px"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="object-cover object-top"
-                    />
-                  </div>
-
-                  <div className={`min-w-0 flex-1 ${isRtl ? 'text-right' : 'text-left'}`}>
-                    <div className="flex items-center gap-0.5 mb-1">
-                      {[0, 1, 2, 3, 4].map((idx) => (
-                        <Star
-                          key={idx}
-                          className={`w-3.5 h-3.5 ${
-                            idx < item.rating
-                              ? 'fill-[#D45084] text-[#D45084]'
-                              : 'text-[#E7D0DA]'
-                          }`}
-                        />
-                      ))}
+            <div
+              className="flex transition-transform duration-300 ease-out"
+              style={{ transform: `translate3d(${trackOffsetPct}%, 0, 0)` }}
+            >
+              {TESTIMONIALS.map((item) => (
+                <div key={item.id} className="w-full shrink-0 px-0.5">
+                  <div className="bg-white rounded-[18px] shadow-xs border border-[#F0DCE5] p-3.5 flex items-start gap-3 min-h-[126px]">
+                    <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-[#F2D5E1] shrink-0 bg-[#FDF7F9] mt-0.5">
+                      <Image
+                        src={item.photo}
+                        alt={item.name[lang]}
+                        fill
+                        loading="lazy"
+                        quality={75}
+                        sizes="64px"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="object-cover object-top"
+                      />
                     </div>
-                    <p className="text-[11.5px] leading-[1.48] font-medium text-[#2D1B22]">
-                      {item.quote[lang]}
-                    </p>
-                    <p className="mt-1 text-[10.5px] font-semibold text-[#5C4750]">
-                      {item.name[lang]} ·{' '}
-                      <span className="text-[#C84E7D]">{item.treatment[lang]}</span>
-                    </p>
+
+                    <div className={`min-w-0 flex-1 ${isRtl ? 'text-right' : 'text-left'}`}>
+                      <div className="flex items-center gap-0.5 mb-1">
+                        {[0, 1, 2, 3, 4].map((idx) => (
+                          <Star
+                            key={idx}
+                            className={`w-3.5 h-3.5 ${
+                              idx < item.rating
+                                ? 'fill-[#D45084] text-[#D45084]'
+                                : 'text-[#E7D0DA]'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <p className="text-[12px] leading-[1.58] font-medium text-[#2D1B22]">
+                        {item.quote[lang]}
+                      </p>
+                      <p className="mt-1.5 text-[11.5px] font-semibold text-[#5C4750]">
+                        {item.name[lang]} ·{' '}
+                        <span className="text-[#C63872]">{item.treatment[lang]}</span>
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           <button
             type="button"
-            onClick={() => scrollToTestimonial(testimonialIdx + 1)}
+            onClick={() => stepTestimonial(1)}
             aria-label={isRtl ? 'الرأي التالي' : 'Next review'}
-            className="w-7 h-7 rounded-full bg-white border border-[#F2DCE5] shadow-sm flex items-center justify-center text-[#4E3741] hover:text-[#C63872] active:scale-95 transition-transform shrink-0 cursor-pointer z-20"
+            className="w-9 h-9 rounded-full bg-white border border-[#EED2DE] shadow-sm flex items-center justify-center text-[#4E3741] hover:text-[#C63872] active:scale-95 transition-transform shrink-0 cursor-pointer z-20"
           >
-            <ChevronRight className="w-4 h-4" />
+            {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
           </button>
         </div>
 
-        <div className="relative z-10 mt-3 flex items-center justify-center gap-1.5">
+        <div className="relative z-10 mt-3 flex items-center justify-center gap-1">
           {TESTIMONIALS.map((item, idx) => (
             <button
               key={item.id}
               type="button"
               aria-label={item.name[lang]}
-              onClick={() => scrollToTestimonial(idx)}
-              className={`h-2 rounded-full transition-transform duration-150 cursor-pointer ${
-                idx === testimonialIdx ? 'w-5 bg-[#C94B7C]' : 'w-2 bg-[#E2C2D0]'
-              }`}
-            />
+              onClick={() => setTestimonialIdx(idx)}
+              className="p-1.5 cursor-pointer flex items-center justify-center"
+            >
+              <span
+                className={`block h-2 rounded-full transition-[width,background-color] duration-150 ${
+                  idx === testimonialIdx ? 'w-5 bg-[#C63872]' : 'w-2 bg-[#DFBFCF]'
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

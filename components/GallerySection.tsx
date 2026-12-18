@@ -293,17 +293,17 @@ export const GallerySection = memo(function GallerySection({
           <h2 className="font-serif text-[22px] font-bold text-[#2D1B22]">
             {isAr ? (
               <>
-                معرض <span className="italic text-[#C84E7D]">الأجهزة والديكور</span>
+                معرض <span className="text-[#C63872]">الأجهزة والديكور</span>
               </>
             ) : (
               <>
-                Clinic <span className="italic text-[#C84E7D]">Devices & Suites</span>
+                Clinic <span className="italic text-[#C63872]">Devices & Suites</span>
               </>
             )}
           </h2>
           <span className="h-[1px] w-7 bg-[#DFC3CF]" aria-hidden="true" />
         </div>
-        <p className="mt-0.5 text-[12px] font-medium text-[#4E3741]">
+        <p className="mt-1 text-[12.5px] font-medium text-[#4E3741]">
           {isAr
             ? 'اضغطي على أي صورة لعرض المواصفات الكاملة والحجز الفوري'
             : 'Tap any photo to view complete clinical specs & book directly'}
@@ -311,23 +311,23 @@ export const GallerySection = memo(function GallerySection({
       </div>
 
       {/* Smooth Symmetric Card Stage */}
-      <div className="relative mt-4 h-[312px] flex items-center justify-center" dir="ltr">
+      <div className="relative mt-4 h-[318px] flex items-center justify-center" dir={isAr ? 'rtl' : 'ltr'}>
         <button
           type="button"
           onClick={() => stepGallery(-1)}
           aria-label={isAr ? 'البطاقة السابقة' : 'Previous card'}
-          className="absolute left-0.5 top-1/2 -translate-y-1/2 z-40 w-8 h-8 rounded-full bg-white/90 border border-[#F0D4E0] shadow-sm flex items-center justify-center text-[#2D1B22] hover:text-[#C63872] active:scale-95 transition-transform cursor-pointer"
+          className={`absolute ${isAr ? 'right-0.5' : 'left-0.5'} top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full bg-white/95 border border-[#EED2DE] shadow-sm flex items-center justify-center text-[#2D1B22] hover:text-[#C63872] active:scale-95 transition-transform cursor-pointer`}
         >
-          <ChevronLeft className="w-4 h-4" />
+          {isAr ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
 
         <button
           type="button"
           onClick={() => stepGallery(1)}
           aria-label={isAr ? 'البطاقة التالية' : 'Next card'}
-          className="absolute right-0.5 top-1/2 -translate-y-1/2 z-40 w-8 h-8 rounded-full bg-white/90 border border-[#F0D4E0] shadow-sm flex items-center justify-center text-[#2D1B22] hover:text-[#C63872] active:scale-95 transition-transform cursor-pointer"
+          className={`absolute ${isAr ? 'left-0.5' : 'right-0.5'} top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full bg-white/95 border border-[#EED2DE] shadow-sm flex items-center justify-center text-[#2D1B22] hover:text-[#C63872] active:scale-95 transition-transform cursor-pointer`}
         >
-          <ChevronRight className="w-4 h-4" />
+          {isAr ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
         </button>
 
         <div className="relative w-[240px] h-[288px]">
@@ -394,7 +394,8 @@ export const GallerySection = memo(function GallerySection({
                     resetFrontCardStyle();
                   }
                   if (Math.abs(dx) > 36) {
-                    stepGallery(dx < 0 ? 1 : -1);
+                    const goNext = isAr ? dx > 0 : dx < 0;
+                    stepGallery(goNext ? 1 : -1);
                   } else {
                     setActiveGalleryItem(item);
                   }
@@ -410,7 +411,7 @@ export const GallerySection = memo(function GallerySection({
                 }}
                 className={`absolute inset-0 rounded-[24px] overflow-hidden bg-white select-none touch-pan-y cursor-pointer ${
                   isFront
-                    ? 'border-2 border-[#E45C91] shadow-[0_6px_18px_-2px_rgba(224,61,130,0.28)] ring-1 ring-[#FAD3E4]/80'
+                    ? 'border-2 border-[#C63872]/80 shadow-[0_12px_28px_-12px_rgba(45,27,34,0.28)]'
                     : 'border-2 border-white shadow-xs'
                 }`}
               >
@@ -419,7 +420,7 @@ export const GallerySection = memo(function GallerySection({
                     src={item.photo}
                     alt={item.title[lang]}
                     fill
-                    loading="eager"
+                    loading="lazy"
                     quality={75}
                     sizes="240px"
                     decoding="async"
@@ -433,27 +434,27 @@ export const GallerySection = memo(function GallerySection({
                   dir={isAr ? 'rtl' : 'ltr'}
                   className="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none"
                 >
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-[10px] font-semibold text-[#C63872] shadow-xs">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-[10.5px] font-semibold text-[#C63872] shadow-xs">
                     {item.tag[lang]}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-bold text-[#2D1B22] tabular-nums shadow-xs">
+                  <span className="px-2 py-0.5 rounded-full bg-white/95 text-[10.5px] font-bold text-[#2D1B22] tabular-nums shadow-xs">
                     {String(idx + 1).padStart(2, '0')} / {String(GALLERY_ITEMS.length).padStart(2, '0')}
                   </span>
                 </div>
 
                 <div
                   dir={isAr ? 'rtl' : 'ltr'}
-                  className={`absolute inset-x-2.5 bottom-2.5 rounded-[16px] bg-white/95 border border-white px-3 py-2 shadow-sm pointer-events-none ${
+                  className={`absolute inset-x-2.5 bottom-2.5 rounded-[16px] bg-white/96 border border-white px-3 py-2.5 shadow-sm pointer-events-none ${
                     isAr ? 'text-right' : 'text-left'
                   }`}
                 >
-                  <h3 className="font-serif text-[14px] font-bold text-[#2D1B22] leading-tight truncate">
+                  <h3 className="font-serif text-[14.5px] font-bold text-[#2D1B22] leading-snug line-clamp-1">
                     {item.title[lang]}
                   </h3>
-                  <p className="mt-0.5 text-[10px] font-medium text-[#5C4750] truncate">
+                  <p className="mt-0.5 text-[11px] font-medium text-[#5C4750] line-clamp-1">
                     {item.caption[lang]}
                   </p>
-                  <div className="mt-1 text-[9.5px] font-bold text-[#C63872]">
+                  <div className="mt-1 text-[10.5px] font-bold text-[#C63872]">
                     {isAr ? 'اضغطي للتفاصيل الكاملة والحجز ←' : 'Tap for full details & booking →'}
                   </div>
                 </div>
@@ -465,32 +466,36 @@ export const GallerySection = memo(function GallerySection({
 
       {/* Quick Action Button Under Deck */}
       <div className="relative z-10 mt-3 flex flex-col items-center gap-2.5">
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-center gap-1">
           {GALLERY_ITEMS.map((item, idx) => (
             <button
               key={item.id}
               type="button"
               aria-label={item.title[lang]}
               onClick={() => setGalleryIdx(idx)}
-              className={`h-2 rounded-full transition-transform duration-200 cursor-pointer ${
-                idx === galleryIdx
-                  ? 'w-6 bg-gradient-to-r from-[#E45C91] to-[#C63872]'
-                  : 'w-2 bg-[#E5C6D4] hover:bg-[#D49EB6]'
-              }`}
-            />
+              className="p-1.5 cursor-pointer flex items-center justify-center"
+            >
+              <span
+                className={`block h-2 rounded-full transition-[width,background-color] duration-200 ${
+                  idx === galleryIdx
+                    ? 'w-6 bg-[#C63872]'
+                    : 'w-2 bg-[#DFBFCF] hover:bg-[#D49EB6]'
+                }`}
+              />
+            </button>
           ))}
         </div>
 
         <button
           type="button"
           onClick={() => setActiveGalleryItem(GALLERY_ITEMS[galleryIdx])}
-          className="px-4 py-1.5 rounded-full bg-white border border-[#ECCAD8] text-[#2D1B22] text-[11.5px] font-semibold hover:border-[#C63872] cursor-pointer shadow-xs"
+          className="min-h-[40px] px-5 py-2 rounded-full bg-white border border-[#E7CBD7] text-[#2D1B22] text-[12px] font-semibold hover:border-[#C63872] cursor-pointer shadow-xs"
         >
           {isAr ? 'عرض جميع مواصفات البطاقة الحالية' : 'View Full Specs & Book Current Card'}
         </button>
       </div>
 
-      {/* Zero-Lag Luminous Glow Gallery Lightbox Modal */}
+      {/* Clean Editorial Gallery Lightbox Modal */}
       {activeGalleryItem && (
         <div
           className="fixed inset-0 z-50 bg-[#2D1B22]/48 flex justify-center items-center p-4"
@@ -499,7 +504,7 @@ export const GallerySection = memo(function GallerySection({
           <div
             dir={isAr ? 'rtl' : 'ltr'}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[392px] bg-white rounded-[26px] overflow-hidden border-2 border-[#E86699] shadow-[0_12px_28px_-4px_rgba(224,61,130,0.34)] ring-1 ring-[#FAD3E4]/80 max-h-[90dvh] overflow-y-auto animate-pop-in ${
+            className={`w-full max-w-[392px] bg-white rounded-[26px] overflow-hidden border border-[#F0DCE5] shadow-2xl max-h-[90dvh] overflow-y-auto animate-pop-in ${
               isAr ? 'text-right' : 'text-left'
             }`}
           >

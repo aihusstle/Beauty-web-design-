@@ -90,7 +90,7 @@ const EN_MONTHS = [
 
 function buildUpcomingClinicDates(): DateOption[] {
   const result: DateOption[] = [];
-  const base = new Date(2026, 11, 19); // Sat Dec 19, 2026
+  const base = new Date();
   let offset = 0;
 
   while (result.length < 10 && offset < 25) {
@@ -113,8 +113,6 @@ function buildUpcomingClinicDates(): DateOption[] {
   }
   return result;
 }
-
-const UPCOMING_DATES = buildUpcomingClinicDates();
 
 function resolveInitialDoctorAndNotes(initialNotes: string): {
   doctorId: string;
@@ -142,12 +140,13 @@ export const BookingModal = memo(function BookingModal({
   const DirArrow = isRtl ? ArrowLeft : ArrowRight;
 
   const initialResolved = resolveInitialDoctorAndNotes(initialNotes);
+  const upcomingDates = useMemo(() => buildUpcomingClinicDates(), []);
 
   const [bookingServiceId, setBookingServiceId] = useState(
     initialServiceId || SERVICES[0].id
   );
   const [selectedDoctorId, setSelectedDoctorId] = useState(initialResolved.doctorId);
-  const [bookingDate, setBookingDate] = useState(UPCOMING_DATES[0].iso);
+  const [bookingDate, setBookingDate] = useState(upcomingDates[0].iso);
   const [timeSlotIdx, setTimeSlotIdx] = useState(1);
   const [openDropdown, setOpenDropdown] = useState<'service' | 'doctor' | null>(null);
   const [patientName, setPatientName] = useState('');
@@ -161,15 +160,16 @@ export const BookingModal = memo(function BookingModal({
     SERVICES.find((s) => s.id === bookingServiceId) || SERVICES[0];
   const selectedDoctor = SPECIALISTS.find((d) => d.id === selectedDoctorId);
   const selectedDateObj =
-    UPCOMING_DATES.find((d) => d.iso === bookingDate) || UPCOMING_DATES[0];
+    upcomingDates.find((d) => d.iso === bookingDate) || upcomingDates[0];
   const activeTimeLabel = TIME_SLOTS[lang][timeSlotIdx] || TIME_SLOTS[lang][1];
 
   const cleanName = patientName.trim();
   const cleanPhone = patientPhone.trim();
+  const phoneDigits = cleanPhone.replace(/\D/g, '');
   const cleanNotes = notes.trim();
   const isNameMissing = cleanName.length === 0;
-  const isPhoneMissing = cleanPhone.length === 0;
-  const isFormValid = !isNameMissing && !isPhoneMissing;
+  const isPhoneInvalid = phoneDigits.length < 9;
+  const isFormValid = !isNameMissing && !isPhoneInvalid;
 
   const bookingMessage = useMemo(() => {
     const doctorLabel = selectedDoctor
@@ -360,8 +360,8 @@ export const BookingModal = memo(function BookingModal({
                 aria-expanded={openDropdown === 'service'}
                 className={`w-full rounded-2xl bg-white px-3 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-[border-color,box-shadow] duration-150 ${
                   openDropdown === 'service'
-                    ? 'border-2 border-[#E03D82] shadow-[0_4px_14px_rgba(224,61,130,0.2)]'
-                    : 'border border-[#EAD4DD] hover:border-[#E86699]'
+                    ? 'border-2 border-[#C63872] shadow-[0_4px_14px_rgba(198,56,114,0.14)]'
+                    : 'border border-[#EAD4DD] hover:border-[#D99AB4]'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -372,9 +372,9 @@ export const BookingModal = memo(function BookingModal({
                     <span className="block text-[13px] font-bold text-[#2D1B22] truncate">
                       {selectedService.title[lang]}
                     </span>
-                    <span className="block text-[10.5px] font-medium text-[#7A3D56] tabular-nums">
+                    <span className="block text-[11px] font-medium text-[#7A3D56] tabular-nums">
                       {selectedService.duration[lang]} ·{' '}
-                      <strong className="text-[#C62B6C]">{selectedService.price[lang]}</strong>
+                      <strong className="text-[#C63872]">{selectedService.price[lang]}</strong>
                     </span>
                   </span>
                 </span>
@@ -386,7 +386,7 @@ export const BookingModal = memo(function BookingModal({
               </button>
 
               {openDropdown === 'service' && (
-                <div className="mt-1.5 rounded-2xl bg-white border-2 border-[#E86699] shadow-[0_8px_22px_-4px_rgba(224,61,130,0.22)] p-1.5 space-y-1 animate-pop-in">
+                <div className="mt-1.5 rounded-2xl bg-white border border-[#C63872]/60 shadow-[0_8px_22px_-8px_rgba(45,27,34,0.18)] p-1.5 space-y-1 animate-pop-in">
                   {SERVICES.map((s) => {
                     const isSelected = s.id === bookingServiceId;
                     return (
@@ -399,7 +399,7 @@ export const BookingModal = memo(function BookingModal({
                         }}
                         className={`w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                           isSelected
-                            ? 'bg-[#FFF3F8] border border-[#E03D82] text-[#2D1B22]'
+                            ? 'bg-[#FFF3F8] border border-[#C63872]/60 text-[#2D1B22]'
                             : 'bg-white border border-transparent hover:bg-[#FDF7FA] text-[#2D1B22]'
                         }`}
                       >
@@ -407,7 +407,7 @@ export const BookingModal = memo(function BookingModal({
                           <span
                             className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
                               isSelected
-                                ? 'bg-[#E03D82] text-white'
+                                ? 'bg-[#C63872] text-white'
                                 : 'bg-[#FCEBF1] text-[#C63872]'
                             }`}
                           >
@@ -417,16 +417,16 @@ export const BookingModal = memo(function BookingModal({
                             <span className="block text-[12px] font-bold truncate">
                               {s.title[lang]}
                             </span>
-                            <span className="block text-[10px] text-[#5C4750]">
+                            <span className="block text-[11px] text-[#5C4750]">
                               {s.duration[lang]}
                             </span>
                           </span>
                         </span>
                         <span className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[11px] font-bold text-[#C62B6C] tabular-nums">
+                          <span className="text-[11.5px] font-bold text-[#C63872] tabular-nums">
                             {s.price[lang]}
                           </span>
-                          {isSelected && <Check className="w-3.5 h-3.5 text-[#E03D82]" />}
+                          {isSelected && <Check className="w-3.5 h-3.5 text-[#C63872]" />}
                         </span>
                       </button>
                     );
@@ -448,13 +448,13 @@ export const BookingModal = memo(function BookingModal({
                 aria-expanded={openDropdown === 'doctor'}
                 className={`w-full rounded-2xl bg-white px-3 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-[border-color,box-shadow] duration-150 ${
                   openDropdown === 'doctor'
-                    ? 'border-2 border-[#E03D82] shadow-[0_4px_14px_rgba(224,61,130,0.2)]'
-                    : 'border border-[#EAD4DD] hover:border-[#E86699]'
+                    ? 'border-2 border-[#C63872] shadow-[0_4px_14px_rgba(198,56,114,0.14)]'
+                    : 'border border-[#EAD4DD] hover:border-[#D99AB4]'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   {selectedDoctor ? (
-                    <span className="relative w-9 h-9 rounded-full overflow-hidden border border-[#E86699] shrink-0">
+                    <span className="relative w-9 h-9 rounded-full overflow-hidden border border-[#C63872]/60 shrink-0">
                       <Image
                         src={DOCTOR_PHOTOS[selectedDoctor.photoKey]}
                         alt={selectedDoctor.name[lang]}
@@ -477,7 +477,7 @@ export const BookingModal = memo(function BookingModal({
                           ? 'أي طبيب متاح (حسب الموعد)'
                           : 'Any Available Specialist'}
                     </span>
-                    <span className="block text-[10.5px] font-medium text-[#7A3D56] truncate">
+                    <span className="block text-[11px] font-medium text-[#7A3D56] truncate">
                       {selectedDoctor
                         ? selectedDoctor.role[lang]
                         : isRtl
@@ -494,7 +494,7 @@ export const BookingModal = memo(function BookingModal({
               </button>
 
               {openDropdown === 'doctor' && (
-                <div className="mt-1.5 rounded-2xl bg-white border-2 border-[#E86699] shadow-[0_8px_22px_-4px_rgba(224,61,130,0.22)] p-1.5 space-y-1 animate-pop-in">
+                <div className="mt-1.5 rounded-2xl bg-white border border-[#C63872]/60 shadow-[0_8px_22px_-8px_rgba(45,27,34,0.18)] p-1.5 space-y-1 animate-pop-in">
                   <button
                     type="button"
                     onClick={() => {
@@ -503,7 +503,7 @@ export const BookingModal = memo(function BookingModal({
                     }}
                     className={`w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                       selectedDoctorId === 'any'
-                        ? 'bg-[#FFF3F8] border border-[#E03D82]'
+                        ? 'bg-[#FFF3F8] border border-[#C63872]/60'
                         : 'bg-white border border-transparent hover:bg-[#FDF7FA]'
                     }`}
                   >
@@ -515,13 +515,13 @@ export const BookingModal = memo(function BookingModal({
                         <span className="block text-[12px] font-bold text-[#2D1B22]">
                           {isRtl ? 'أي طبيب متاح (حسب الموعد)' : 'Any Available Specialist'}
                         </span>
-                        <span className="block text-[10px] text-[#5C4750]">
+                        <span className="block text-[11px] text-[#5C4750]">
                           {isRtl ? 'تحديد أسرع استشاري مناسب لحالتك' : 'Earliest matching consultant'}
                         </span>
                       </span>
                     </span>
                     {selectedDoctorId === 'any' && (
-                      <Check className="w-3.5 h-3.5 text-[#E03D82] shrink-0" />
+                      <Check className="w-3.5 h-3.5 text-[#C63872] shrink-0" />
                     )}
                   </button>
 
@@ -537,7 +537,7 @@ export const BookingModal = memo(function BookingModal({
                         }}
                         className={`w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                           isSelected
-                            ? 'bg-[#FFF3F8] border border-[#E03D82]'
+                            ? 'bg-[#FFF3F8] border border-[#C63872]/60'
                             : 'bg-white border border-transparent hover:bg-[#FDF7FA]'
                         }`}
                       >
@@ -556,16 +556,16 @@ export const BookingModal = memo(function BookingModal({
                             <span className="block text-[12px] font-bold text-[#2D1B22] truncate">
                               {doc.name[lang]}
                             </span>
-                            <span className="block text-[10px] text-[#5C4750] truncate">
+                            <span className="block text-[11px] text-[#5C4750] truncate">
                               {doc.role[lang]}
                             </span>
                           </span>
                         </span>
                         <span className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-[#FCEBF1] text-[#C62B6C]">
+                          <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-[#FCEBF1] text-[#C63872]">
                             {doc.experience[lang]}
                           </span>
-                          {isSelected && <Check className="w-3.5 h-3.5 text-[#E03D82]" />}
+                          {isSelected && <Check className="w-3.5 h-3.5 text-[#C63872]" />}
                         </span>
                       </button>
                     );
@@ -574,30 +574,30 @@ export const BookingModal = memo(function BookingModal({
               )}
             </div>
 
-            {/* 3. Custom Light Date Strip (Replaces Dark OS Calendar Popup) */}
+            {/* 3. Custom Light Date Strip */}
             <div>
               <label className="flex items-center gap-1 text-[12px] font-semibold text-[#4E3741] mb-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#C94B7C]" />
                 <span>{isRtl ? 'التاريخ المفضل (السبت – الخميس)' : 'Preferred Date (Sat – Thu)'}</span>
               </label>
               <div className="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                {UPCOMING_DATES.map((d) => {
+                {upcomingDates.map((d) => {
                   const isSelected = d.iso === bookingDate;
                   return (
                     <button
                       key={d.iso}
                       type="button"
                       onClick={() => setBookingDate(d.iso)}
-                      className={`shrink-0 min-w-[78px] rounded-xl px-2.5 py-2 text-center cursor-pointer transition-[border-color,background-color,box-shadow] duration-150 ${
+                      className={`shrink-0 min-w-[82px] rounded-xl px-2.5 py-2 text-center cursor-pointer transition-[border-color,background-color] duration-150 ${
                         isSelected
-                          ? 'bg-[#FFF3F8] border-2 border-[#E03D82] text-[#C62B6C] shadow-[0_3px_10px_rgba(224,61,130,0.18)]'
-                          : 'bg-[#FDF9FB] border border-[#EAD4DD] text-[#2D1B22] hover:border-[#E86699]'
+                          ? 'bg-[#FFF3F8] border-2 border-[#C63872] text-[#C63872]'
+                          : 'bg-[#FDF9FB] border border-[#EAD4DD] text-[#2D1B22] hover:border-[#D99AB4]'
                       }`}
                     >
-                      <span className="block text-[10px] font-semibold text-[#7A3D56]">
+                      <span className="block text-[11px] font-semibold text-[#7A3D56]">
                         {isRtl ? d.dayAr : d.dayEn}
                       </span>
-                      <span className="block text-[11.5px] font-bold mt-0.5 tabular-nums">
+                      <span className="block text-[12px] font-bold mt-0.5 tabular-nums">
                         {isRtl ? d.dateAr : d.dateEn}
                       </span>
                     </button>
@@ -606,7 +606,7 @@ export const BookingModal = memo(function BookingModal({
               </div>
             </div>
 
-            {/* 4. Custom Light Time Slot Pills (Replaces Dark OS Select) */}
+            {/* 4. Custom Light Time Slot Pills */}
             <div>
               <label className="flex items-center gap-1 text-[12px] font-semibold text-[#4E3741] mb-1.5">
                 <Clock className="w-3.5 h-3.5 text-[#C94B7C]" />
@@ -620,10 +620,10 @@ export const BookingModal = memo(function BookingModal({
                       key={slot}
                       type="button"
                       onClick={() => setTimeSlotIdx(idx)}
-                      className={`h-9 rounded-xl text-[11.5px] font-bold tabular-nums cursor-pointer transition-[border-color,background-color,box-shadow] duration-150 ${
+                      className={`h-10 rounded-xl text-[12px] font-bold tabular-nums cursor-pointer transition-[border-color,background-color] duration-150 ${
                         isSelected
-                          ? 'bg-[#FFF3F8] border-2 border-[#E03D82] text-[#C62B6C] shadow-[0_3px_10px_rgba(224,61,130,0.18)]'
-                          : 'bg-[#FDF9FB] border border-[#EAD4DD] text-[#2D1B22] hover:border-[#E86699]'
+                          ? 'bg-[#FFF3F8] border-2 border-[#C63872] text-[#C63872]'
+                          : 'bg-[#FDF9FB] border border-[#EAD4DD] text-[#2D1B22] hover:border-[#D99AB4]'
                       }`}
                     >
                       {slot}
@@ -644,12 +644,18 @@ export const BookingModal = memo(function BookingModal({
                   placeholder={isRtl ? 'مثال: سارة العتيبي' : 'e.g., Sarah Al-Otaibi'}
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
-                  className={`w-full h-10.5 rounded-xl border bg-[#FDF9FB] px-3 text-[13px] text-[#2D1B22] focus:outline-none focus:border-[#E03D82] ${
+                  aria-invalid={submitAttempted && isNameMissing}
+                  className={`w-full h-11 rounded-xl border bg-[#FDF9FB] px-3 text-[13px] text-[#2D1B22] focus:outline-none focus:border-[#C63872] ${
                     submitAttempted && isNameMissing
-                      ? 'border-[#E03D82] ring-2 ring-[#FAD3E4]/65'
+                      ? 'border-[#C63872] ring-2 ring-[#FAD3E4]/65'
                       : 'border-[#EAD4DD]'
                   }`}
                 />
+                {submitAttempted && isNameMissing && (
+                  <p className="mt-1 text-[11px] font-semibold text-[#C63872]">
+                    {isRtl ? 'يرجى إدخال الاسم الكامل' : 'Please enter your full name'}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -660,19 +666,23 @@ export const BookingModal = memo(function BookingModal({
                   type="tel"
                   required
                   dir="ltr"
-                  placeholder={
-                    isRtl
-                      ? 'أدخل رقم الجوال للتواصل'
-                      : 'Enter mobile number'
-                  }
+                  placeholder={isRtl ? '05X XXX XXXX' : '05X XXX XXXX'}
                   value={patientPhone}
                   onChange={(e) => setPatientPhone(e.target.value)}
-                  className={`w-full h-10.5 rounded-xl border bg-[#FDF9FB] px-3 text-[13px] text-[#2D1B22] tabular-nums focus:outline-none focus:border-[#E03D82] ${
-                    submitAttempted && isPhoneMissing
-                      ? 'border-[#E03D82] ring-2 ring-[#FAD3E4]/65'
+                  aria-invalid={submitAttempted && isPhoneInvalid}
+                  className={`w-full h-11 rounded-xl border bg-[#FDF9FB] px-3 text-[13px] text-[#2D1B22] tabular-nums focus:outline-none focus:border-[#C63872] ${
+                    submitAttempted && isPhoneInvalid
+                      ? 'border-[#C63872] ring-2 ring-[#FAD3E4]/65'
                       : 'border-[#EAD4DD]'
                   } ${isRtl ? 'text-right' : 'text-left'}`}
                 />
+                {submitAttempted && isPhoneInvalid && (
+                  <p className="mt-1 text-[11px] font-semibold text-[#C63872]">
+                    {isRtl
+                      ? 'يرجى إدخال رقم جوال صحيح (9 أرقام على الأقل)'
+                      : 'Enter a valid mobile number (at least 9 digits)'}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -689,17 +699,9 @@ export const BookingModal = memo(function BookingModal({
                 }
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full rounded-xl border border-[#EAD4DD] bg-[#FDF9FB] px-3 py-2 text-[12.5px] text-[#2D1B22] focus:outline-none focus:border-[#E03D82] resize-none"
+                className="w-full rounded-xl border border-[#EAD4DD] bg-[#FDF9FB] px-3 py-2 text-[12.5px] text-[#2D1B22] focus:outline-none focus:border-[#C63872] resize-none"
               />
             </div>
-
-            {submitAttempted && !isFormValid && (
-              <p className="text-[11.5px] font-semibold text-[#C62B6C]">
-                {isRtl
-                  ? 'يرجى كتابة الاسم الكامل ورقم الجوال أولاً ليتم الإرسال مباشرة عبر واتساب.'
-                  : 'Please enter your full name and mobile number first to send via WhatsApp.'}
-              </p>
-            )}
 
             {isFormValid ? (
               <a

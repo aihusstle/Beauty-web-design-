@@ -4,8 +4,7 @@ import React, { memo } from 'react';
 import Image from 'next/image';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Lang } from '@/lib/clinic-data';
-import revealTransformPortrait from '@/src/assets/images/reveal_hero_portrait_1797589217213.jpg';
-import { TransformBannerWave } from './WaveLayers';
+import revealReadyBeauty from '@/src/assets/images/reveal_ready_cutout.png';
 import { SpecialistsSection } from './SpecialistsSection';
 import { TestimonialsSection } from './TestimonialsSection';
 import { BeforeAfterSection } from './BeforeAfterSection';
@@ -35,75 +34,81 @@ const VeloraSecondScreen = memo(function VeloraSecondScreen({
 
       <PricingSection lang={lang} onBookAppointment={onBookAppointment} />
 
-      {/* ================= 4. READY TO TRANSFORM BANNER (DEDICATED NON-DUPLICATE PORTRAIT) ================= */}
-      <section className="pb-5 pt-2 bg-white">
-        <div className="relative w-full border-y border-[#F2D5E1]/70 overflow-hidden min-h-[200px] flex items-center">
-          <TransformBannerWave />
-
+      {/* ================= 4. READY TO TRANSFORM BANNER (TEMPLATE-MATCHED BLUSH CARD + BIGGER TYPE) ================= */}
+      <section className="px-3.5 pb-6 pt-3 bg-white">
+        <div
+          className="relative w-full rounded-[24px] border border-[#F0D4E0] shadow-[0_8px_24px_-14px_rgba(45,27,34,0.14)] overflow-hidden min-h-[264px] flex items-center"
+          style={{
+            background: isRtl
+              ? 'linear-gradient(to left, #FFF7FA 0%, #FBEAF0 52%, #F6DCE7 100%)'
+              : 'linear-gradient(to right, #FFF7FA 0%, #FBEAF0 52%, #F6DCE7 100%)',
+          }}
+        >
+          {/* Smiling Transparent Cutout Portrait — generous clearance away from copy */}
           <div
-            className={`pointer-events-none absolute inset-y-0 ${
-              isRtl ? 'left-0' : 'right-0'
-            } w-[56%] z-0`}
+            aria-hidden="true"
+            className={`pointer-events-none absolute bottom-0 ${
+              isRtl ? '-left-11' : '-right-11'
+            } w-[238px] h-[238px] z-0`}
           >
-            <div className="relative w-full h-full overflow-hidden">
-              <Image
-                src={revealTransformPortrait}
-                alt={
-                  isRtl
-                    ? 'عناية طبية متكاملة لبشرة صافية في عيادات ريفيل'
-                    : 'Natural luminous skin care at Reveal Clinics Riyadh'
-                }
-                fill
-                loading="eager"
-                quality={76}
-                sizes="220px"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="object-cover object-[50%_20%]"
-              />
-              <div
-                className={`absolute inset-y-0 ${
-                  isRtl
-                    ? 'right-0 bg-gradient-to-l'
-                    : 'left-0 bg-gradient-to-r'
-                } w-16 from-[#F9DFE9] via-[#F9DFE9]/65 to-transparent`}
-              />
-            </div>
+            <Image
+              src={revealReadyBeauty}
+              alt={
+                isRtl
+                  ? 'عناية طبية متكاملة لبشرة صافية وابتسامة واثقة في عيادات ريفيل'
+                  : 'Radiant smiling skin care portrait at Reveal Clinics Riyadh'
+              }
+              fill
+              loading="lazy"
+              quality={90}
+              sizes="240px"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="object-contain object-bottom"
+            />
           </div>
 
+          {/* Enlarged Editorial Copy — crisp, bold, clear */}
           <div
-            className={`relative z-10 max-w-[235px] px-5 py-5 ${
-              isRtl ? 'text-right' : 'text-left'
+            className={`relative z-10 w-[53%] max-w-[224px] py-6 ${
+              isRtl ? 'pr-4 pl-0 text-right' : 'pl-4 pr-0 text-left'
             }`}
           >
-            <h3 className="font-serif text-[21px] leading-[1.2] font-bold text-[#2D1B22]">
+            <h3
+              className={`font-serif font-bold text-[#2D1B22] ${
+                isRtl ? 'text-[26px] leading-[1.24]' : 'text-[25px] leading-[1.16]'
+              }`}
+            >
               {isRtl ? (
                 <>
                   جاهزة لإشراقة
                   <br />
-                  طبيعية متجددة؟
+                  <span className="text-[#C63872]">طبيعية متجددة؟</span>
                 </>
               ) : (
                 <>
-                  Ready for Natural,
+                  Ready to
                   <br />
-                  Refreshed Radiance?
+                  Transform{' '}
+                  <span className="italic text-[#C63872]">Your Look?</span>
                 </>
               )}
             </h3>
-            <p className="mt-1.5 text-[12px] leading-[1.55] font-medium text-[#3E2831]">
+            <p className="mt-2.5 text-[13.5px] leading-[1.6] font-medium text-[#3E2831]">
               {isRtl
-                ? 'احجزي استشارتكِ اليوم في عيادات ريفيل بحي النفل وابدئي خطة العناية المصممة لبشرتكِ.'
-                : 'Book your consultant assessment in An Nafal, Riyadh for a tailored, zero-overfill skin plan.'}
+                ? 'احجزي موعدكِ اليوم في حي النفل وابدئي خطوتكِ الأولى نحو إشراقة أكثر ثقة.'
+                : 'Book your appointment today and take the first step toward a more confident you.'}
             </p>
-            <button
-              type="button"
-              onClick={() => onBookAppointment()}
-              className="mt-3.5 min-h-[38px] px-4 py-1.5 rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:brightness-105 active:scale-[0.98] transition-transform cursor-pointer whitespace-nowrap"
-            >
-              <span>{isRtl ? 'احجزي موعدكِ الآن' : 'Book Consultation'}</span>
-              <DirArrow className="w-3.5 h-3.5" />
-            </button>
+            <div className="mt-4.5">
+              <button
+                type="button"
+                onClick={() => onBookAppointment()}
+                className="min-h-[44px] px-5 py-2.5 rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:brightness-105 active:scale-[0.98] transition-transform cursor-pointer whitespace-nowrap"
+              >
+                <span>{isRtl ? 'احجزي موعدكِ' : 'Book Appointment'}</span>
+                <DirArrow className="w-4 h-4 shrink-0" />
+              </button>
+            </div>
           </div>
         </div>
       </section>
