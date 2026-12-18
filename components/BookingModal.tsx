@@ -1,14 +1,18 @@
 'use client';
 
 import React, { memo, useMemo, useState } from 'react';
+import Image, { type StaticImageData } from 'next/image';
 import {
+  ArrowLeft,
   ArrowRight,
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Copy,
   Phone,
+  Stethoscope,
   X,
 } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -17,56 +21,207 @@ import {
   CLINIC_PHONE_DISPLAY,
   CLINIC_PHONE_TEL,
   SERVICES,
+  SPECIALISTS,
+  type Lang,
+  type Specialist,
 } from '@/lib/clinic-data';
+import revealDoctorConsultant from '@/src/assets/images/reveal_doctor_consultant_1797589220305.jpg';
+import specialistMale from '@/src/assets/images/specialist_male_lead_1797516754303.jpg';
+import specialistJames from '@/src/assets/images/specialist_james_laser_1797517326623.jpg';
+import specialistFemale from '@/src/assets/images/specialist_female_lead_1797516754007.jpg';
+
+const DOCTOR_PHOTOS: Record<Specialist['photoKey'], StaticImageData> = {
+  haitham: revealDoctorConsultant,
+  saud: specialistMale,
+  marwan: specialistJames,
+  sarah: specialistFemale,
+};
 
 interface BookingModalProps {
+  lang: Lang;
   initialServiceId: string;
+  initialNotes?: string;
   onClose: () => void;
 }
 
+const TIME_SLOTS = {
+  ar: ['02:30 م', '04:30 م', '07:00 م', '09:00 م'],
+  en: ['02:30 PM', '04:30 PM', '07:00 PM', '09:00 PM'],
+};
+
+interface DateOption {
+  iso: string;
+  dayAr: string;
+  dayEn: string;
+  dateAr: string;
+  dateEn: string;
+}
+
+const AR_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const EN_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const AR_MONTHS = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+const EN_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+function buildUpcomingClinicDates(): DateOption[] {
+  const result: DateOption[] = [];
+  const base = new Date(2026, 11, 19); // Sat Dec 19, 2026
+  let offset = 0;
+
+  while (result.length < 10 && offset < 25) {
+    const d = new Date(base);
+    d.setDate(base.getDate() + offset);
+    offset += 1;
+    const dow = d.getDay();
+    if (dow === 5) continue; // Clinic closed on Fridays
+
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    result.push({
+      iso: `${y}-${m}-${day}`,
+      dayAr: AR_DAYS[dow],
+      dayEn: EN_DAYS[dow],
+      dateAr: `${d.getDate()} ${AR_MONTHS[d.getMonth()]}`,
+      dateEn: `${EN_MONTHS[d.getMonth()]} ${d.getDate()}`,
+    });
+  }
+  return result;
+}
+
+const UPCOMING_DATES = buildUpcomingClinicDates();
+
+function resolveInitialDoctorAndNotes(initialNotes: string): {
+  doctorId: string;
+  cleanInitialNotes: string;
+} {
+  const trimmed = initialNotes.trim();
+  if (!trimmed) return { doctorId: 'any', cleanInitialNotes: '' };
+
+  const matchedDoctor = SPECIALISTS.find(
+    (doc) => trimmed.includes(doc.name.ar) || trimmed.includes(doc.name.en)
+  );
+  if (matchedDoctor) {
+    return { doctorId: matchedDoctor.id, cleanInitialNotes: '' };
+  }
+  return { doctorId: 'any', cleanInitialNotes: trimmed };
+}
+
 export const BookingModal = memo(function BookingModal({
+  lang,
   initialServiceId,
+  initialNotes = '',
   onClose,
 }: BookingModalProps) {
+  const isRtl = lang === 'ar';
+  const DirArrow = isRtl ? ArrowLeft : ArrowRight;
+
+  const initialResolved = resolveInitialDoctorAndNotes(initialNotes);
+
   const [bookingServiceId, setBookingServiceId] = useState(
     initialServiceId || SERVICES[0].id
   );
-  const [bookingDate, setBookingDate] = useState('2026-12-20');
-  const [bookingTime, setBookingTime] = useState('11:00 AM');
+  const [selectedDoctorId, setSelectedDoctorId] = useState(initialResolved.doctorId);
+  const [bookingDate, setBookingDate] = useState(UPCOMING_DATES[0].iso);
+  const [timeSlotIdx, setTimeSlotIdx] = useState(1);
+  const [openDropdown, setOpenDropdown] = useState<'service' | 'doctor' | null>(null);
   const [patientName, setPatientName] = useState('');
   const [patientPhone, setPatientPhone] = useState('');
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(initialResolved.cleanInitialNotes);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const selectedService =
     SERVICES.find((s) => s.id === bookingServiceId) || SERVICES[0];
+  const selectedDoctor = SPECIALISTS.find((d) => d.id === selectedDoctorId);
+  const selectedDateObj =
+    UPCOMING_DATES.find((d) => d.iso === bookingDate) || UPCOMING_DATES[0];
+  const activeTimeLabel = TIME_SLOTS[lang][timeSlotIdx] || TIME_SLOTS[lang][1];
 
   const cleanName = patientName.trim();
   const cleanPhone = patientPhone.trim();
   const cleanNotes = notes.trim();
-  const isFormValid = cleanName.length > 0 && cleanPhone.length > 0;
+  const isNameMissing = cleanName.length === 0;
+  const isPhoneMissing = cleanPhone.length === 0;
+  const isFormValid = !isNameMissing && !isPhoneMissing;
 
   const bookingMessage = useMemo(() => {
+    const doctorLabel = selectedDoctor
+      ? selectedDoctor.name[lang]
+      : isRtl
+        ? 'أي طبيب متاح'
+        : 'Any Available Specialist';
+    const dateLabel = isRtl
+      ? `${selectedDateObj.dayAr} ${selectedDateObj.dateAr} (${selectedDateObj.iso})`
+      : `${selectedDateObj.dayEn}, ${selectedDateObj.dateEn} (${selectedDateObj.iso})`;
+
+    if (isRtl) {
+      const lines = [
+        'مرحباً عيادات ريفيل،',
+        'أرغب في حجز موعد جديد بالتفاصيل التالية:',
+        '',
+        `• الإجراء المطلوب: ${selectedService.title.ar} (${selectedService.price.ar})`,
+        `• الطبيب المختار: ${doctorLabel}`,
+        `• التاريخ المفضل: ${dateLabel}`,
+        `• الوقت المفضل: ${activeTimeLabel}`,
+        `• الاسم الكامل: ${cleanName}`,
+        `• رقم الجوال: ${cleanPhone}`,
+      ];
+      if (cleanNotes) {
+        lines.push(`• ملاحظات إضافية: ${cleanNotes}`);
+      }
+      return lines.join('\n');
+    }
+
     const lines = [
-      'Hello Velora Aesthetic Clinic,',
-      'I would like to book an appointment:',
+      'Hello Reveal Clinics,',
+      'I would like to book an appointment with the following details:',
       '',
-      `• Treatment: ${selectedService.title} (${selectedService.price})`,
-      `• Date: ${bookingDate}`,
-      `• Time: ${bookingTime}`,
+      `• Procedure: ${selectedService.title.en} (${selectedService.price.en})`,
+      `• Preferred Doctor: ${doctorLabel}`,
+      `• Preferred Date: ${dateLabel}`,
+      `• Preferred Time: ${activeTimeLabel}`,
       `• Full Name: ${cleanName}`,
-      `• Phone Number: ${cleanPhone}`,
+      `• Mobile Number: ${cleanPhone}`,
     ];
     if (cleanNotes) {
-      lines.push(`• Notes: ${cleanNotes}`);
+      lines.push(`• Additional Notes: ${cleanNotes}`);
     }
     return lines.join('\n');
   }, [
+    isRtl,
+    lang,
     selectedService.title,
     selectedService.price,
-    bookingDate,
-    bookingTime,
+    selectedDoctor,
+    selectedDateObj,
+    activeTimeLabel,
     cleanName,
     cleanPhone,
     cleanNotes,
@@ -79,6 +234,7 @@ export const BookingModal = memo(function BookingModal({
 
   const handleIncompleteSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitAttempted(true);
   };
 
   const handleCopyDetails = async () => {
@@ -97,24 +253,30 @@ export const BookingModal = memo(function BookingModal({
       onClick={onClose}
     >
       <div
+        dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[430px] bg-white rounded-t-[28px] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lg border-t border-[#F5DCE6] max-h-[90dvh] overflow-y-auto animate-sheet-up"
+        className={`w-full max-w-[430px] bg-white rounded-t-[28px] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lg border-t border-[#F5DCE6] max-h-[92dvh] overflow-y-auto animate-sheet-up ${
+          isRtl ? 'text-right' : 'text-left'
+        }`}
       >
         <div className="w-10 h-1 bg-[#E8CFD9] rounded-full mx-auto mb-3.5" />
 
         <div className="flex items-center justify-between mb-3.5">
           <div>
             <h3 className="font-serif text-[21px] font-semibold text-[#2D1B22]">
-              Book Appointment
+              {isRtl ? 'حجز موعد في عيادات ريفيل' : 'Book at Reveal Clinics'}
             </h3>
-            <p className="text-[12px] text-[#5C4750]" dir="ltr">
-              Direct WhatsApp transfer to {CLINIC_PHONE_DISPLAY}
+            <p className="text-[12px] text-[#5C4750]">
+              {isRtl ? 'إرسال مباشر عبر واتساب إلى ' : 'Direct WhatsApp booking to '}
+              <span dir="ltr" className="tabular-nums font-medium">
+                {CLINIC_PHONE_DISPLAY}
+              </span>
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close booking form"
+            aria-label={isRtl ? 'إغلاق نافذة الحجز' : 'Close booking modal'}
             className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full bg-[#FDF0F5] text-[#2D1B22] active:scale-95 transition-transform cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -127,21 +289,21 @@ export const BookingModal = memo(function BookingModal({
               <CheckCircle2 className="w-6 h-6 text-[#1B9E4B]" />
             </div>
             <h4 className="font-serif text-[19px] font-semibold text-[#2D1B22]">
-              Booking Prepared for WhatsApp
+              {isRtl ? 'تم فتح الواتساب بتفاصيل حجزك' : 'Booking Sent to WhatsApp'}
             </h4>
             <p className="mt-1 text-[12.5px] text-[#4E3741] max-w-[320px] mx-auto">
-              Your details for{' '}
+              {isRtl ? 'تم تضمين كامل معلومات الحجز لـ ' : 'Complete details for '}
               <span className="font-semibold text-[#2D1B22]">
-                {selectedService.title}
+                {selectedService.title[lang]}
               </span>{' '}
-              are pre-filled for{' '}
-              <span className="font-semibold text-[#2D1B22] tabular-nums" dir="ltr">
-                {CLINIC_PHONE_DISPLAY}
-              </span>
-              .
+              {isRtl ? 'لإرسالها مباشرة عبر واتساب.' : 'are pre-filled in WhatsApp.'}
             </p>
 
-            <div className="mt-3 rounded-2xl bg-[#FDF8FA] border border-[#F2DCE5] p-3 text-left text-[11.5px] leading-[1.5] text-[#3E2831] whitespace-pre-line">
+            <div
+              className={`mt-3 rounded-2xl bg-[#FDF8FA] border border-[#F2DCE5] p-3 text-[11.5px] leading-[1.6] text-[#3E2831] whitespace-pre-line ${
+                isRtl ? 'text-right' : 'text-left'
+              }`}
+            >
               {bookingMessage}
             </div>
 
@@ -149,11 +311,11 @@ export const BookingModal = memo(function BookingModal({
               href={liveWhatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 w-full min-h-[46px] rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform"
+              className="mt-4 w-full min-h-[46px] rounded-full bg-white border-2 border-[#25D366] text-[#146C35] hover:bg-[#F3FCF6] text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform"
             >
               <WhatsAppIcon size={22} />
-              <span>Send Now on WhatsApp</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{isRtl ? 'إعادة فتح المحادثة في واتساب' : 'Open WhatsApp Again'}</span>
+              <DirArrow className="w-4 h-4 text-[#25D366]" />
             </a>
 
             <div className="mt-2.5 grid grid-cols-2 gap-2">
@@ -165,12 +327,12 @@ export const BookingModal = memo(function BookingModal({
                 {copied ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-[#1B9E4B]" />
-                    <span>Copied</span>
+                    <span>{isRtl ? 'تم النسخ' : 'Copied'}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5 text-[#C63872]" />
-                    <span>Copy Details</span>
+                    <span>{isRtl ? 'نسخ التفاصيل' : 'Copy Details'}</span>
                   </>
                 )}
               </button>
@@ -179,101 +341,365 @@ export const BookingModal = memo(function BookingModal({
                 className="min-h-[40px] rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[12px] font-semibold flex items-center justify-center gap-1.5"
               >
                 <Phone className="w-3.5 h-3.5" />
-                <span>Call Clinic</span>
+                <span>{isRtl ? 'اتصال بالعيادة' : 'Call Clinic'}</span>
               </a>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleIncompleteSubmit} className="space-y-3">
+          <form onSubmit={handleIncompleteSubmit} noValidate className="space-y-3.5">
+            {/* 1. Custom Light Rose-Pink Procedure Picker */}
             <div>
-              <label className="block text-[12px] font-medium text-[#4E3741] mb-1">
-                Treatment
+              <label className="block text-[12px] font-semibold text-[#4E3741] mb-1.5">
+                {isRtl ? 'الإجراء أو الجهاز المطلوب' : 'Desired Procedure or Device'}
               </label>
-              <select
-                value={bookingServiceId}
-                onChange={(e) => setBookingServiceId(e.target.value)}
-                className="w-full h-11 rounded-xl border border-[#EAD4DD] bg-[#FDF9FB] px-3 text-[13.5px] text-[#2D1B22] focus:outline-none focus:border-[#C83B73]"
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenDropdown((prev) => (prev === 'service' ? null : 'service'))
+                }
+                aria-expanded={openDropdown === 'service'}
+                className={`w-full rounded-2xl bg-white px-3 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-[border-color,box-shadow] duration-150 ${
+                  openDropdown === 'service'
+                    ? 'border-2 border-[#E03D82] shadow-[0_4px_14px_rgba(224,61,130,0.2)]'
+                    : 'border border-[#EAD4DD] hover:border-[#E86699]'
+                }`}
               >
-                {SERVICES.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.title} ({s.price})
-                  </option>
-                ))}
-              </select>
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-9 h-9 rounded-full bg-[#FCEBF1] border border-[#F6D5E2] flex items-center justify-center shrink-0">
+                    <selectedService.icon className="w-4 h-4 text-[#C63872]" />
+                  </span>
+                  <span className={`min-w-0 ${isRtl ? 'text-right' : 'text-left'}`}>
+                    <span className="block text-[13px] font-bold text-[#2D1B22] truncate">
+                      {selectedService.title[lang]}
+                    </span>
+                    <span className="block text-[10.5px] font-medium text-[#7A3D56] tabular-nums">
+                      {selectedService.duration[lang]} ·{' '}
+                      <strong className="text-[#C62B6C]">{selectedService.price[lang]}</strong>
+                    </span>
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-[#C63872] shrink-0 transition-transform duration-150 ${
+                    openDropdown === 'service' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {openDropdown === 'service' && (
+                <div className="mt-1.5 rounded-2xl bg-white border-2 border-[#E86699] shadow-[0_8px_22px_-4px_rgba(224,61,130,0.22)] p-1.5 space-y-1 animate-pop-in">
+                  {SERVICES.map((s) => {
+                    const isSelected = s.id === bookingServiceId;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => {
+                          setBookingServiceId(s.id);
+                          setOpenDropdown(null);
+                        }}
+                        className={`w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                          isSelected
+                            ? 'bg-[#FFF3F8] border border-[#E03D82] text-[#2D1B22]'
+                            : 'bg-white border border-transparent hover:bg-[#FDF7FA] text-[#2D1B22]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? 'bg-[#E03D82] text-white'
+                                : 'bg-[#FCEBF1] text-[#C63872]'
+                            }`}
+                          >
+                            <s.icon className="w-3.5 h-3.5" />
+                          </span>
+                          <span className={`min-w-0 ${isRtl ? 'text-right' : 'text-left'}`}>
+                            <span className="block text-[12px] font-bold truncate">
+                              {s.title[lang]}
+                            </span>
+                            <span className="block text-[10px] text-[#5C4750]">
+                              {s.duration[lang]}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[11px] font-bold text-[#C62B6C] tabular-nums">
+                            {s.price[lang]}
+                          </span>
+                          {isSelected && <Check className="w-3.5 h-3.5 text-[#E03D82]" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            {/* 2. Custom Light Rose-Pink Specialist Picker (With Doctor Avatars) */}
+            <div>
+              <label className="block text-[12px] font-semibold text-[#4E3741] mb-1.5">
+                {isRtl ? 'اختيار الطبيب' : 'Select Specialist'}
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenDropdown((prev) => (prev === 'doctor' ? null : 'doctor'))
+                }
+                aria-expanded={openDropdown === 'doctor'}
+                className={`w-full rounded-2xl bg-white px-3 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-[border-color,box-shadow] duration-150 ${
+                  openDropdown === 'doctor'
+                    ? 'border-2 border-[#E03D82] shadow-[0_4px_14px_rgba(224,61,130,0.2)]'
+                    : 'border border-[#EAD4DD] hover:border-[#E86699]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  {selectedDoctor ? (
+                    <span className="relative w-9 h-9 rounded-full overflow-hidden border border-[#E86699] shrink-0">
+                      <Image
+                        src={DOCTOR_PHOTOS[selectedDoctor.photoKey]}
+                        alt={selectedDoctor.name[lang]}
+                        fill
+                        sizes="36px"
+                        referrerPolicy="no-referrer"
+                        className="object-cover object-top"
+                      />
+                    </span>
+                  ) : (
+                    <span className="w-9 h-9 rounded-full bg-[#FCEBF1] border border-[#F6D5E2] flex items-center justify-center shrink-0">
+                      <Stethoscope className="w-4 h-4 text-[#C63872]" />
+                    </span>
+                  )}
+                  <span className={`min-w-0 ${isRtl ? 'text-right' : 'text-left'}`}>
+                    <span className="block text-[13px] font-bold text-[#2D1B22] truncate">
+                      {selectedDoctor
+                        ? selectedDoctor.name[lang]
+                        : isRtl
+                          ? 'أي طبيب متاح (حسب الموعد)'
+                          : 'Any Available Specialist'}
+                    </span>
+                    <span className="block text-[10.5px] font-medium text-[#7A3D56] truncate">
+                      {selectedDoctor
+                        ? selectedDoctor.role[lang]
+                        : isRtl
+                          ? 'اختاري الاستشاري أو دعي العيادة ترشح الأنسب'
+                          : 'Pick a consultant or let our desk assign'}
+                    </span>
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-[#C63872] shrink-0 transition-transform duration-150 ${
+                    openDropdown === 'doctor' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {openDropdown === 'doctor' && (
+                <div className="mt-1.5 rounded-2xl bg-white border-2 border-[#E86699] shadow-[0_8px_22px_-4px_rgba(224,61,130,0.22)] p-1.5 space-y-1 animate-pop-in">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDoctorId('any');
+                      setOpenDropdown(null);
+                    }}
+                    className={`w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                      selectedDoctorId === 'any'
+                        ? 'bg-[#FFF3F8] border border-[#E03D82]'
+                        : 'bg-white border border-transparent hover:bg-[#FDF7FA]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="w-8 h-8 rounded-full bg-[#FCEBF1] border border-[#F5D6E3] flex items-center justify-center shrink-0">
+                        <Stethoscope className="w-3.5 h-3.5 text-[#C63872]" />
+                      </span>
+                      <span className={`min-w-0 ${isRtl ? 'text-right' : 'text-left'}`}>
+                        <span className="block text-[12px] font-bold text-[#2D1B22]">
+                          {isRtl ? 'أي طبيب متاح (حسب الموعد)' : 'Any Available Specialist'}
+                        </span>
+                        <span className="block text-[10px] text-[#5C4750]">
+                          {isRtl ? 'تحديد أسرع استشاري مناسب لحالتك' : 'Earliest matching consultant'}
+                        </span>
+                      </span>
+                    </span>
+                    {selectedDoctorId === 'any' && (
+                      <Check className="w-3.5 h-3.5 text-[#E03D82] shrink-0" />
+                    )}
+                  </button>
+
+                  {SPECIALISTS.map((doc) => {
+                    const isSelected = doc.id === selectedDoctorId;
+                    return (
+                      <button
+                        key={doc.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedDoctorId(doc.id);
+                          setOpenDropdown(null);
+                        }}
+                        className={`w-full rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                          isSelected
+                            ? 'bg-[#FFF3F8] border border-[#E03D82]'
+                            : 'bg-white border border-transparent hover:bg-[#FDF7FA]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className="relative w-8 h-8 rounded-full overflow-hidden border border-[#F0C8D9] shrink-0">
+                            <Image
+                              src={DOCTOR_PHOTOS[doc.photoKey]}
+                              alt={doc.name[lang]}
+                              fill
+                              sizes="32px"
+                              referrerPolicy="no-referrer"
+                              className="object-cover object-top"
+                            />
+                          </span>
+                          <span className={`min-w-0 ${isRtl ? 'text-right' : 'text-left'}`}>
+                            <span className="block text-[12px] font-bold text-[#2D1B22] truncate">
+                              {doc.name[lang]}
+                            </span>
+                            <span className="block text-[10px] text-[#5C4750] truncate">
+                              {doc.role[lang]}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-[#FCEBF1] text-[#C62B6C]">
+                            {doc.experience[lang]}
+                          </span>
+                          {isSelected && <Check className="w-3.5 h-3.5 text-[#E03D82]" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 3. Custom Light Date Strip (Replaces Dark OS Calendar Popup) */}
+            <div>
+              <label className="flex items-center gap-1 text-[12px] font-semibold text-[#4E3741] mb-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#C94B7C]" />
+                <span>{isRtl ? 'التاريخ المفضل (السبت – الخميس)' : 'Preferred Date (Sat – Thu)'}</span>
+              </label>
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                {UPCOMING_DATES.map((d) => {
+                  const isSelected = d.iso === bookingDate;
+                  return (
+                    <button
+                      key={d.iso}
+                      type="button"
+                      onClick={() => setBookingDate(d.iso)}
+                      className={`shrink-0 min-w-[78px] rounded-xl px-2.5 py-2 text-center cursor-pointer transition-[border-color,background-color,box-shadow] duration-150 ${
+                        isSelected
+                          ? 'bg-[#FFF3F8] border-2 border-[#E03D82] text-[#C62B6C] shadow-[0_3px_10px_rgba(224,61,130,0.18)]'
+                          : 'bg-[#FDF9FB] border border-[#EAD4DD] text-[#2D1B22] hover:border-[#E86699]'
+                      }`}
+                    >
+                      <span className="block text-[10px] font-semibold text-[#7A3D56]">
+                        {isRtl ? d.dayAr : d.dayEn}
+                      </span>
+                      <span className="block text-[11.5px] font-bold mt-0.5 tabular-nums">
+                        {isRtl ? d.dateAr : d.dateEn}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 4. Custom Light Time Slot Pills (Replaces Dark OS Select) */}
+            <div>
+              <label className="flex items-center gap-1 text-[12px] font-semibold text-[#4E3741] mb-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#C94B7C]" />
+                <span>{isRtl ? 'الوقت المفضل' : 'Preferred Time'}</span>
+              </label>
+              <div className="grid grid-cols-4 gap-1.5">
+                {TIME_SLOTS[lang].map((slot, idx) => {
+                  const isSelected = idx === timeSlotIdx;
+                  return (
+                    <button
+                      key={slot}
+                      type="button"
+                      onClick={() => setTimeSlotIdx(idx)}
+                      className={`h-9 rounded-xl text-[11.5px] font-bold tabular-nums cursor-pointer transition-[border-color,background-color,box-shadow] duration-150 ${
+                        isSelected
+                          ? 'bg-[#FFF3F8] border-2 border-[#E03D82] text-[#C62B6C] shadow-[0_3px_10px_rgba(224,61,130,0.18)]'
+                          : 'bg-[#FDF9FB] border border-[#EAD4DD] text-[#2D1B22] hover:border-[#E86699]'
+                      }`}
+                    >
+                      {slot}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="flex items-center gap-1 text-[12px] font-medium text-[#4E3741] mb-1">
-                  <Calendar className="w-3.5 h-3.5 text-[#C94B7C]" />
-                  <span>Date</span>
+                <label className="block text-[12px] font-semibold text-[#4E3741] mb-1">
+                  {isRtl ? 'الاسم الكامل' : 'Full Name'}
                 </label>
                 <input
-                  type="date"
+                  type="text"
                   required
-                  value={bookingDate}
-                  onChange={(e) => setBookingDate(e.target.value)}
-                  className="w-full h-11 rounded-xl border border-[#EAD4DD] bg-[#FDF9FB] px-3 text-[13px] text-[#2D1B22] tabular-nums focus:outline-none focus:border-[#C83B73]"
+                  placeholder={isRtl ? 'مثال: سارة العتيبي' : 'e.g., Sarah Al-Otaibi'}
+                  value={patientName}
+                  onChange={(e) => setPatientName(e.target.value)}
+                  className={`w-full h-10.5 rounded-xl border bg-[#FDF9FB] px-3 text-[13px] text-[#2D1B22] focus:outline-none focus:border-[#E03D82] ${
+                    submitAttempted && isNameMissing
+                      ? 'border-[#E03D82] ring-2 ring-[#FAD3E4]/65'
+                      : 'border-[#EAD4DD]'
+                  }`}
                 />
               </div>
+
               <div>
-                <label className="flex items-center gap-1 text-[12px] font-medium text-[#4E3741] mb-1">
-                  <Clock className="w-3.5 h-3.5 text-[#C94B7C]" />
-                  <span>Time</span>
+                <label className="block text-[12px] font-semibold text-[#4E3741] mb-1">
+                  {isRtl ? 'رقم الجوال' : 'Mobile Number'}
                 </label>
-                <select
-                  value={bookingTime}
-                  onChange={(e) => setBookingTime(e.target.value)}
-                  className="w-full h-11 rounded-xl border border-[#EAD4DD] bg-[#FDF9FB] px-3 text-[13px] text-[#2D1B22] tabular-nums focus:outline-none focus:border-[#C83B73]"
-                >
-                  <option>10:00 AM</option>
-                  <option>11:00 AM</option>
-                  <option>01:30 PM</option>
-                  <option>04:00 PM</option>
-                </select>
+                <input
+                  type="tel"
+                  required
+                  dir="ltr"
+                  placeholder={
+                    isRtl
+                      ? 'أدخل رقم الجوال للتواصل'
+                      : 'Enter mobile number'
+                  }
+                  value={patientPhone}
+                  onChange={(e) => setPatientPhone(e.target.value)}
+                  className={`w-full h-10.5 rounded-xl border bg-[#FDF9FB] px-3 text-[13px] text-[#2D1B22] tabular-nums focus:outline-none focus:border-[#E03D82] ${
+                    submitAttempted && isPhoneMissing
+                      ? 'border-[#E03D82] ring-2 ring-[#FAD3E4]/65'
+                      : 'border-[#EAD4DD]'
+                  } ${isRtl ? 'text-right' : 'text-left'}`}
+                />
               </div>
             </div>
 
             <div>
-              <label className="block text-[12px] font-medium text-[#4E3741] mb-1">
-                Full Name
+              <label className="block text-[12px] font-semibold text-[#4E3741] mb-1">
+                {isRtl ? 'إضافة ملاحظة للارسال (اختياري)' : 'Additional Note (Optional)'}
               </label>
-              <input
-                type="text"
-                required
-                placeholder="Sarah Mitchell"
-                value={patientName}
-                onChange={(e) => setPatientName(e.target.value)}
-                className="w-full h-11 rounded-xl border border-[#EAD4DD] bg-[#FDF9FB] px-3 text-[13.5px] text-[#2D1B22] focus:outline-none focus:border-[#C83B73]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[12px] font-medium text-[#4E3741] mb-1">
-                Phone Number
-              </label>
-              <input
-                type="tel"
-                required
-                placeholder="+213 6XX XX XX XX"
-                value={patientPhone}
-                onChange={(e) => setPatientPhone(e.target.value)}
-                className="w-full h-11 rounded-xl border border-[#EAD4DD] bg-[#FDF9FB] px-3 text-[13.5px] text-[#2D1B22] tabular-nums focus:outline-none focus:border-[#C83B73]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[12px] font-medium text-[#4E3741] mb-1">
-                Notes (Optional)
-              </label>
-              <input
-                type="text"
-                placeholder="Skin concerns or preferred specialist..."
+              <textarea
+                rows={2}
+                placeholder={
+                  isRtl
+                    ? 'اكتبي أي ملاحظة، عرض مفضل، أو استفسار ليصل مع الطلب للواتساب...'
+                    : 'Write any note, preferred offer, or question to include in WhatsApp...'
+                }
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full h-11 rounded-xl border border-[#EAD4DD] bg-[#FDF9FB] px-3 text-[13.5px] text-[#2D1B22] focus:outline-none focus:border-[#C83B73]"
+                className="w-full rounded-xl border border-[#EAD4DD] bg-[#FDF9FB] px-3 py-2 text-[12.5px] text-[#2D1B22] focus:outline-none focus:border-[#E03D82] resize-none"
               />
             </div>
+
+            {submitAttempted && !isFormValid && (
+              <p className="text-[11.5px] font-semibold text-[#C62B6C]">
+                {isRtl
+                  ? 'يرجى كتابة الاسم الكامل ورقم الجوال أولاً ليتم الإرسال مباشرة عبر واتساب.'
+                  : 'Please enter your full name and mobile number first to send via WhatsApp.'}
+              </p>
+            )}
 
             {isFormValid ? (
               <a
@@ -281,20 +707,24 @@ export const BookingModal = memo(function BookingModal({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setBookingConfirmed(true)}
-                className="mt-2 w-full min-h-[46px] rounded-full bg-white border border-[#25D366]/45 ring-1 ring-[#25D366]/15 text-[#2D1B22] hover:bg-[#F7FDF9] text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform"
+                className="mt-1 w-full min-h-[46px] rounded-full bg-white border-2 border-[#25D366] text-[#146C35] hover:bg-[#F3FCF6] text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-[0_6px_18px_-4px_rgba(37,211,102,0.28)] active:scale-[0.98] transition-transform"
               >
                 <WhatsAppIcon size={22} />
-                <span>Send Appointment via WhatsApp</span>
-                <ArrowRight className="w-4 h-4 text-[#1B9E4B]" />
+                <span>
+                  {isRtl ? 'إرسال الحجز مباشرة عبر واتساب' : 'Send Directly via WhatsApp'}
+                </span>
+                <DirArrow className="w-4 h-4 text-[#25D366]" />
               </a>
             ) : (
               <button
                 type="submit"
-                className="mt-2 w-full min-h-[46px] rounded-full bg-white border border-[#F0BDD2] text-[#2D1B22] hover:bg-[#FFF8FB] text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform cursor-pointer"
+                className="mt-1 w-full min-h-[46px] rounded-full bg-white border border-[#F0BDD2] text-[#2D1B22] hover:bg-[#FFF8FB] text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform cursor-pointer"
               >
                 <WhatsAppIcon size={22} />
-                <span>Send Appointment via WhatsApp</span>
-                <ArrowRight className="w-4 h-4 text-[#C63872]" />
+                <span>
+                  {isRtl ? 'إرسال الحجز مباشرة عبر واتساب' : 'Send Directly via WhatsApp'}
+                </span>
+                <DirArrow className="w-4 h-4 text-[#C63872]" />
               </button>
             )}
           </form>

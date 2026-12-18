@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from 'next';
-import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
+import { Amiri, Cairo } from 'next/font/google';
 import './globals.css';
 
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const amiri = Amiri({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '700'],
   style: ['normal', 'italic'],
   variable: '--font-playfair',
   display: 'swap',
 });
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
+const cairo = Cairo({
+  subsets: ['arabic', 'latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-jakarta',
   display: 'swap',
@@ -25,13 +25,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Velora Aesthetic Clinic',
+  title: 'عيادات ريفيل | Reveal Clinics — الجلدية والتجميل والليزر بالرياض',
   description:
-    'Mobile-first aesthetic clinic app featuring layered blush waves, refined editorial typography, and instant WhatsApp booking.',
+    'عيادات ريفيل للتجميل والجلدية والليزر في حي النفل بالرياض. استشاريون معتمدون وأحدث تقنيات Ultherapy وPicoWay وFraxel مع حجز فوري عبر الواتساب.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Velora',
+    title: 'عيادات ريفيل',
   },
   icons: {
     icon: [
@@ -41,22 +41,22 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
-    title: 'Velora Aesthetic Clinic',
+    title: 'عيادات ريفيل | Reveal Clinics — الجلدية والتجميل والليزر بالرياض',
     description:
-      'Mobile-first aesthetic clinic app featuring layered blush waves, refined editorial typography, and instant WhatsApp booking.',
+      'استشاريو جلدية وتجميل في حي النفل بالرياض مع أحدث أجهزة الليزر والنضارة وحجز فوري عبر الواتساب.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Velora Aesthetic Clinic',
+    title: 'عيادات ريفيل | Reveal Clinics — الرياض',
     description:
-      'Mobile-first aesthetic clinic app featuring layered blush waves, refined editorial typography, and instant WhatsApp booking.',
+      'عناية طبية متقدمة بالبشرة والشعر والليزر في حي النفل بالرياض مع حجز فوري عبر الواتساب.',
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
+    <html lang="ar" dir="rtl" className={`${amiri.variable} ${cairo.variable}`}>
       <body className="font-sans antialiased bg-white text-[#2D1B22]" suppressHydrationWarning>
         {children}
       </body>

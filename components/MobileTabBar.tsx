@@ -9,11 +9,11 @@ export type AppTab = 'home' | 'services' | 'results' | 'experts' | 'clinic';
 export const TAB_ORDER: AppTab[] = ['home', 'services', 'results', 'experts', 'clinic'];
 
 const TABS: { id: AppTab; label: string; icon: typeof Home }[] = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'services', label: 'Services', icon: Sparkles },
-  { id: 'results', label: 'Results', icon: Wand2 },
-  { id: 'experts', label: 'Experts', icon: Users },
-  { id: 'clinic', label: 'Clinic', icon: MapPin },
+  { id: 'home', label: 'الرئيسية', icon: Home },
+  { id: 'services', label: 'الخدمات', icon: Sparkles },
+  { id: 'results', label: 'النتائج', icon: Wand2 },
+  { id: 'experts', label: 'الأطباء', icon: Users },
+  { id: 'clinic', label: 'العيادة', icon: MapPin },
 ];
 
 export const MobileTabBar = memo(function MobileTabBar({
@@ -25,9 +25,9 @@ export const MobileTabBar = memo(function MobileTabBar({
 }) {
   return (
     <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-0 z-40 lg:hidden flex justify-center px-3 pointer-events-none">
-      <LayoutGroup id="velora-ios-3d-glass-dock">
+      <LayoutGroup id="reveal-ios-3d-glass-dock">
         <nav
-          aria-label="Mobile & Tablet Navigation"
+          aria-label="التنقل السريع في الجوال"
           className="pointer-events-auto relative w-full max-w-[404px] md:max-w-[480px] rounded-full bg-gradient-to-b from-white/88 via-white/64 to-[#F8E2EE]/76 backdrop-blur-2xl backdrop-saturate-[200%] border-t-[1.5px] border-x border-b-[3px] border-t-white border-x-white/85 border-b-[#D5B1C2]/85 ring-1 ring-[#E4C2D2]/50 shadow-[0_18px_38px_-8px_rgba(65,24,42,0.34),0_6px_14px_-4px_rgba(198,56,114,0.22),inset_0_2px_4px_rgba(255,255,255,0.98),inset_0_-3px_6px_rgba(196,138,166,0.26)] p-1.5 grid grid-cols-5 items-center overflow-hidden"
         >
           <span
@@ -79,7 +79,7 @@ export const MobileTabBar = memo(function MobileTabBar({
                     />
                   </motion.span>
                   <span
-                    className={`text-[10px] leading-none tracking-tight transition-colors duration-200 ${
+                    className={`text-[10.5px] leading-none tracking-tight transition-colors duration-200 whitespace-nowrap ${
                       isActive ? 'font-bold text-[#C63872]' : 'font-medium text-[#4E3741]'
                     }`}
                   >

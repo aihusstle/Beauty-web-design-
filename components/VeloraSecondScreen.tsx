@@ -2,9 +2,9 @@
 
 import React, { memo } from 'react';
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
-import transformPortrait from '@/src/assets/images/transform_beauty_closeup_1797516753181.jpg';
-import { CutoutPetal3D } from './FloralCutouts3D';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import type { Lang } from '@/lib/clinic-data';
+import revealTransformPortrait from '@/src/assets/images/reveal_hero_portrait_1797589217213.jpg';
 import { TransformBannerWave } from './WaveLayers';
 import { SpecialistsSection } from './SpecialistsSection';
 import { TestimonialsSection } from './TestimonialsSection';
@@ -12,100 +12,105 @@ import { BeforeAfterSection } from './BeforeAfterSection';
 import { PricingSection } from './PricingSection';
 import { GallerySection } from './GallerySection';
 import { FaqAndContactSection } from './FaqAndContactSection';
-import type { AppTab } from './MobileTabBar';
 
 interface VeloraSecondScreenProps {
-  activeTab: AppTab;
-  onSelectTab: (tab: AppTab) => void;
-  onBookAppointment: (serviceId?: string) => void;
+  lang: Lang;
+  onBookAppointment: (serviceId?: string, prefillNote?: string) => void;
 }
 
 const VeloraSecondScreen = memo(function VeloraSecondScreen({
-  activeTab,
-  onSelectTab,
+  lang,
   onBookAppointment,
 }: VeloraSecondScreenProps) {
+  const isRtl = lang === 'ar';
+  const DirArrow = isRtl ? ArrowLeft : ArrowRight;
+
   return (
     <div className="bg-white">
-      <div className={activeTab === 'experts' ? 'block ios-tab-pane' : 'hidden lg:block'}>
-        <SpecialistsSection onBookAppointment={onBookAppointment} />
-      </div>
+      <SpecialistsSection lang={lang} onBookAppointment={onBookAppointment} />
 
-      <div className={activeTab === 'home' ? 'block ios-tab-pane' : 'hidden lg:block'}>
-        <TestimonialsSection />
-      </div>
+      <TestimonialsSection lang={lang} />
 
-      <div className={activeTab === 'results' ? 'block ios-tab-pane' : 'hidden lg:block'}>
-        <BeforeAfterSection onBookAppointment={onBookAppointment} />
-      </div>
+      <BeforeAfterSection lang={lang} onBookAppointment={onBookAppointment} />
 
-      <div className={activeTab === 'services' ? 'block ios-tab-pane' : 'hidden lg:block'}>
-        <PricingSection onBookAppointment={onBookAppointment} />
-      </div>
+      <PricingSection lang={lang} onBookAppointment={onBookAppointment} />
 
-      {/* ================= 4. READY TO TRANSFORM BANNER (FULL-BLEED EDGE-TO-EDGE) ================= */}
-      <section
-        className={`pb-5 pt-2 bg-white ${
-          activeTab === 'home' || activeTab === 'services'
-            ? 'block ios-tab-pane'
-            : 'hidden lg:block'
-        }`}
-      >
+      {/* ================= 4. READY TO TRANSFORM BANNER (DEDICATED NON-DUPLICATE PORTRAIT) ================= */}
+      <section className="pb-5 pt-2 bg-white">
         <div className="relative w-full border-y border-[#F2D5E1]/70 overflow-hidden min-h-[200px] flex items-center">
           <TransformBannerWave />
 
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-[60%] z-0">
+          <div
+            className={`pointer-events-none absolute inset-y-0 ${
+              isRtl ? 'left-0' : 'right-0'
+            } w-[56%] z-0`}
+          >
             <div className="relative w-full h-full overflow-hidden">
               <Image
-                src={transformPortrait}
-                alt="Serene glowing beauty treatment close-up"
+                src={revealTransformPortrait}
+                alt={
+                  isRtl
+                    ? 'عناية طبية متكاملة لبشرة صافية في عيادات ريفيل'
+                    : 'Natural luminous skin care at Reveal Clinics Riyadh'
+                }
                 fill
-                loading="lazy"
+                loading="eager"
                 quality={76}
-                sizes="240px"
+                sizes="220px"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="object-cover object-[56%_22%]"
+                className="object-cover object-[50%_20%]"
               />
-              <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#F9DFE9] via-[#F9DFE9]/65 to-transparent" />
+              <div
+                className={`absolute inset-y-0 ${
+                  isRtl
+                    ? 'right-0 bg-gradient-to-l'
+                    : 'left-0 bg-gradient-to-r'
+                } w-16 from-[#F9DFE9] via-[#F9DFE9]/65 to-transparent`}
+              />
             </div>
-
-            <CutoutPetal3D
-              variant="mid-left"
-              className="absolute left-6 bottom-3 w-7 h-7 -rotate-12 z-10"
-            />
-            <CutoutPetal3D
-              variant="bottom-right"
-              className="absolute right-3 bottom-2 w-8 h-8 rotate-[16deg] z-10"
-            />
           </div>
 
-          <div className="relative z-10 max-w-[220px] px-5 py-5">
-            <h3 className="font-serif text-[21px] leading-[1.12] font-bold text-[#2D1B22]">
-              Ready to Transform
-              <br />
-              Your Look?
+          <div
+            className={`relative z-10 max-w-[235px] px-5 py-5 ${
+              isRtl ? 'text-right' : 'text-left'
+            }`}
+          >
+            <h3 className="font-serif text-[21px] leading-[1.2] font-bold text-[#2D1B22]">
+              {isRtl ? (
+                <>
+                  جاهزة لإشراقة
+                  <br />
+                  طبيعية متجددة؟
+                </>
+              ) : (
+                <>
+                  Ready for Natural,
+                  <br />
+                  Refreshed Radiance?
+                </>
+              )}
             </h3>
-            <p className="mt-1.5 text-[12px] leading-[1.45] font-medium text-[#3E2831]">
-              Book your appointment today and take the first step towards a more confident you.
+            <p className="mt-1.5 text-[12px] leading-[1.55] font-medium text-[#3E2831]">
+              {isRtl
+                ? 'احجزي استشارتكِ اليوم في عيادات ريفيل بحي النفل وابدئي خطة العناية المصممة لبشرتكِ.'
+                : 'Book your consultant assessment in An Nafal, Riyadh for a tailored, zero-overfill skin plan.'}
             </p>
             <button
               type="button"
               onClick={() => onBookAppointment()}
               className="mt-3.5 min-h-[38px] px-4 py-1.5 rounded-full bg-gradient-to-r from-[#E45C91] to-[#C63872] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:brightness-105 active:scale-[0.98] transition-transform cursor-pointer whitespace-nowrap"
             >
-              <span>Book Appointment</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span>{isRtl ? 'احجزي موعدكِ الآن' : 'Book Consultation'}</span>
+              <DirArrow className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       </section>
 
-      <div className={activeTab === 'results' ? 'block ios-tab-pane' : 'hidden lg:block'}>
-        <GallerySection onBookAppointment={onBookAppointment} />
-      </div>
+      <GallerySection lang={lang} onBookAppointment={onBookAppointment} />
 
-      <FaqAndContactSection activeTab={activeTab} onSelectTab={onSelectTab} />
+      <FaqAndContactSection lang={lang} onBookAppointment={() => onBookAppointment()} />
     </div>
   );
 });

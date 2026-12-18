@@ -3,10 +3,10 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Velora Aesthetic Clinic',
-    short_name: 'Velora',
+    name: 'عيادات ريفيل | Reveal Clinics',
+    short_name: 'ريفيل',
     description:
-      'Luxury aesthetic clinic app with instant WhatsApp appointment booking and before-and-after clinical results.',
+      'عيادات ريفيل للتجميل والجلدية والليزر في حي النفل بالرياض مع حجز مواعيد فوري عبر الواتساب.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

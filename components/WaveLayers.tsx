@@ -6,175 +6,28 @@ export const HeroFluidWaves = memo(function HeroFluidWaves() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-[355px] overflow-hidden select-none"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[152px] overflow-hidden select-none z-[1]"
     >
-      <svg
-        viewBox="0 0 412 355"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full"
-        preserveAspectRatio="xMidYMin slice"
-      >
-        <defs>
-          <linearGradient id="heroArchGrad" x1="220" y1="10" x2="405" y2="270" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FCF3F7" />
-            <stop offset="55%" stopColor="#F7E4EC" />
-            <stop offset="100%" stopColor="#F3D2DF" />
-          </linearGradient>
-          <linearGradient id="heroWaveGrad" x1="0" y1="225" x2="412" y2="355" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FDF6F9" />
-            <stop offset="50%" stopColor="#FFFFFF" />
-            <stop offset="100%" stopColor="#FCF7FA" />
-          </linearGradient>
-        </defs>
-
-        <path
-          d="M270 16C342 6 398 34 412 82V265C360 274 282 266 232 246C192 230 186 190 202 150C216 114 228 96 234 62C240 32 248 20 270 16Z"
-          fill="url(#heroArchGrad)"
-        />
-        <path
-          d="M0 240C78 214 156 254 236 256C312 258 368 228 412 224V355H0V240Z"
-          fill="#F8D5E4"
-          fillOpacity="0.55"
-        />
-        <path
-          d="M0 252C82 228 158 266 240 266C314 266 370 238 412 234V355H0V252Z"
-          fill="url(#heroWaveGrad)"
-        />
-        <path
-          d="M0 252C82 228 158 266 240 266C314 266 370 238 412 234"
-          stroke="#FFFFFF"
-          strokeWidth="1.5"
-          strokeOpacity="0.88"
-        />
-      </svg>
+      {/* Subtle lower-right silk sweep */}
+      <div className="absolute -left-[22%] -right-[14%] -bottom-10 h-[140px] rounded-[100%] bg-gradient-to-tr from-[#FCEAF2]/55 via-[#FBE2EE]/35 to-transparent border-t border-[#F3CBD9]/55" />
+      {/* Counter pearl satin curve */}
+      <div className="absolute -left-[10%] -right-[24%] -bottom-14 h-[130px] rounded-[100%] bg-gradient-to-tl from-[#F9D9E7]/50 via-[#FDF2F7]/40 to-transparent border-t border-white/85" />
+      {/* Top whisper highlight wave */}
+      <div className="absolute left-[8%] -right-[20%] bottom-4 h-[76px] rounded-[100%] bg-gradient-to-l from-[#F7D7E5]/28 via-[#FDEFF5]/18 to-transparent border-t border-[#F4CEDD]/40" />
     </div>
   );
 });
 
 export const ServicesFluidWaves = memo(function ServicesFluidWaves() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden select-none"
-    >
-      <svg
-        viewBox="0 0 412 460"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <path
-          d="M0 72C98 40 196 108 296 92C346 82 384 58 412 50V268C334 298 244 252 154 272C88 288 38 316 0 302V72Z"
-          fill="#FDF4F8"
-          fillOpacity="0.65"
-        />
-        <path
-          d="M0 218C96 254 196 194 292 214C346 226 384 252 412 242V460H0V218Z"
-          fill="#FCEFF5"
-          fillOpacity="0.45"
-        />
-      </svg>
-    </div>
-  );
-});
-
-export const AboutSectionDomeAndWaves = memo(function AboutSectionDomeAndWaves() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden select-none"
-    >
-      <svg
-        viewBox="0 0 412 248"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full"
-        preserveAspectRatio="xMidYMin slice"
-      >
-        <defs>
-          <linearGradient id="aboutCleanDome" x1="206" y1="0" x2="206" y2="248" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="78%" stopColor="#FFFFFF" />
-            <stop offset="100%" stopColor="#FDF4F8" />
-          </linearGradient>
-          <linearGradient id="leftCornerWave" x1="0" y1="184" x2="178" y2="248" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#F5C0D6" stopOpacity="0.88" />
-            <stop offset="65%" stopColor="#FADCE8" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="rightCornerWave" x1="412" y1="184" x2="234" y2="248" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#F5C0D6" stopOpacity="0.88" />
-            <stop offset="65%" stopColor="#FADCE8" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        <path d="M0 44C112 -2 300 -2 412 44V248H0V44Z" fill="url(#aboutCleanDome)" />
-        <path
-          d="M0 164C42 186 92 214 166 238C188 245 204 247 216 248H0V164Z"
-          fill="url(#leftCornerWave)"
-        />
-        <path
-          d="M0 198C46 212 96 230 158 248H0V198Z"
-          fill="#F4B7D0"
-          fillOpacity="0.55"
-        />
-        <path
-          d="M412 164C370 186 320 214 246 238C224 245 208 247 196 248H412V164Z"
-          fill="url(#rightCornerWave)"
-        />
-        <path
-          d="M412 198C366 212 316 230 254 248H412V198Z"
-          fill="#F4B7D0"
-          fillOpacity="0.55"
-        />
-      </svg>
-    </div>
-  );
-});
-
-export const ScreenConnectorWave = memo(function ScreenConnectorWave() {
-  return (
-    <div className="relative w-full bg-[#FDF4F8] overflow-hidden select-none">
-      <svg
-        viewBox="0 0 412 24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-auto block"
-      >
-        <path d="M0 6C116 20 296 20 412 6V24H0V6Z" fill="#FFFFFF" />
-      </svg>
-    </div>
-  );
+  return null;
 });
 
 export const TestimonialsWaveBackdrop = memo(function TestimonialsWaveBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[26px] select-none bg-gradient-to-br from-[#FDF1F6] via-[#FCE6EE] to-[#FADCE8]"
-    >
-      <svg
-        viewBox="0 0 380 240"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M0 44C96 14 198 66 296 36C334 24 360 16 380 22V240H0V44Z"
-          fill="#FFFFFF"
-          fillOpacity="0.32"
-        />
-        <path
-          d="M0 190C90 160 194 214 290 184C334 170 362 162 380 168V240H0V190Z"
-          fill="#F7C7DA"
-          fillOpacity="0.35"
-        />
-      </svg>
-    </div>
+      className="pointer-events-none absolute inset-0 rounded-[26px] select-none bg-[#FDF2F7]"
+    />
   );
 });
 
@@ -182,7 +35,7 @@ export const TransformBannerWave = memo(function TransformBannerWave() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden select-none bg-gradient-to-r from-[#FBEAF1] via-[#F8DCE7] to-[#F4C7D9]"
+      className="pointer-events-none absolute inset-0 select-none bg-gradient-to-r from-[#FBEAF1] via-[#F8DCE7] to-[#F4C7D9]"
     />
   );
 });
@@ -191,56 +44,28 @@ export const FooterSilkWaves = memo(function FooterSilkWaves() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden select-none bg-white"
+      className="pointer-events-none absolute inset-0 select-none overflow-hidden"
     >
-      <svg
-        viewBox="0 0 412 248"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full"
-        preserveAspectRatio="xMidYMax slice"
-      >
-        <defs>
-          <linearGradient id="footerTopCanvas" x1="206" y1="0" x2="206" y2="210" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FDF4F8" />
-            <stop offset="65%" stopColor="#FCECF3" />
-            <stop offset="100%" stopColor="#FADCE8" />
-          </linearGradient>
-          <linearGradient id="footerBackRibbon" x1="0" y1="168" x2="412" y2="248" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#F5BFD6" stopOpacity="0.88" />
-            <stop offset="50%" stopColor="#F9D8E6" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#F4B7D1" stopOpacity="0.88" />
-          </linearGradient>
-          <linearGradient id="footerFrontRibbon" x1="0" y1="196" x2="412" y2="248" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#EE9EC0" stopOpacity="0.86" />
-            <stop offset="50%" stopColor="#F5C3D8" stopOpacity="0.72" />
-            <stop offset="100%" stopColor="#EC97BC" stopOpacity="0.88" />
-          </linearGradient>
-        </defs>
+      {/* Top Seamless Blush Match (#FDF6F9) Above Wave */}
+      <div className="h-[34px] w-full bg-[#FDF6F9]" />
 
+      {/* Main Slightly Darker Rose Footer Surface */}
+      <div className="h-[calc(100%-34px)] w-full bg-gradient-to-b from-[#F1C3D8] via-[#F6D7E5] to-[#FBEAF2]" />
+
+      {/* Subtle Wavy Slightly Darker Rose Divider Between Map Card & Footer */}
+      <svg
+        viewBox="0 0 430 38"
+        preserveAspectRatio="none"
+        className="absolute top-0 left-0 w-full h-[38px]"
+      >
         <path
-          d="M0 18C104 2 206 24 312 14C356 10 388 4 412 8V248H0V18Z"
-          fill="url(#footerTopCanvas)"
+          d="M0,20 C75,6 145,32 225,18 C305,4 365,28 430,14 L430,38 L0,38 Z"
+          fill="#E3A5C2"
+          fillOpacity="0.65"
         />
         <path
-          d="M0 18C104 2 206 24 312 14C356 10 388 4 412 8"
-          stroke="#FFFFFF"
-          strokeWidth="1.5"
-          strokeOpacity="0.85"
-        />
-        <path
-          d="M0 170C68 192 138 214 206 212C276 210 344 188 412 168V248H0V170Z"
-          fill="url(#footerBackRibbon)"
-        />
-        <path
-          d="M0 198C82 224 152 206 226 216C302 226 358 216 412 194V248H0V198Z"
-          fill="url(#footerFrontRibbon)"
-        />
-        <path
-          d="M0 198C82 224 152 206 226 216C302 226 358 216 412 194"
-          stroke="#FFFFFF"
-          strokeWidth="1.4"
-          strokeOpacity="0.78"
+          d="M0,24 C85,10 155,34 240,20 C320,7 375,28 430,18 L430,38 L0,38 Z"
+          fill="#F1C3D8"
         />
       </svg>
     </div>

@@ -11,8 +11,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
   }
 
   html,
@@ -27,7 +25,7 @@
 @keyframes sheetUp {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
@@ -38,7 +36,7 @@
 @keyframes drawerDown {
   from {
     opacity: 0;
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(0, -8px, 0);
   }
   to {
     opacity: 1;
@@ -49,7 +47,7 @@
 @keyframes popIn {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
   to {
     opacity: 1;
@@ -58,20 +56,19 @@
 }
 
 @utility animate-sheet-up {
-  animation: sheetUp 95ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sheetUp 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility animate-drawer-down {
-  animation: drawerDown 90ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: drawerDown 110ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility animate-pop-in {
-  animation: popIn 90ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: popIn 110ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility perf-section {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 420px;
+  position: relative;
 }
 
 @utility no-scrollbar {
@@ -81,52 +78,3 @@
     display: none;
   }
 }
-
-@keyframes iosGlassSlideForward {
-  from {
-    opacity: 0;
-    transform: translate3d(26px, 0, 0) scale(0.986);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes iosGlassSlideBackward {
-  from {
-    opacity: 0;
-    transform: translate3d(-26px, 0, 0) scale(0.986);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes iosFrostedVeil {
-  0% {
-    opacity: 0.72;
-    backdrop-filter: blur(12px) saturate(165%);
-    -webkit-backdrop-filter: blur(12px) saturate(165%);
-  }
-  100% {
-    opacity: 0;
-    backdrop-filter: blur(0px) saturate(100%);
-    -webkit-backdrop-filter: blur(0px) saturate(100%);
-  }
-}
-
-@utility animate-ios-veil {
-  animation: iosFrostedVeil 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@media (max-width: 1023px) {
-  [data-tab-dir='forward'] .ios-tab-pane {
-    animation: iosGlassSlideForward 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  [data-tab-dir='backward'] .ios-tab-pane {
-    animation: iosGlassSlideBackward 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-}
-
